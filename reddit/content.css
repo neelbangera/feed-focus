@@ -4,6 +4,18 @@
   display: none !important;
 }
 
+/* Until settings load (a few milliseconds), keep everything we might hide invisible so
+   it can't flash in on page load. visibility keeps the layout from jumping. */
+html[data-rf-pending] :is(shreddit-feed, #right-sidebar-container, #left-sidebar-container) {
+  visibility: hidden !important;
+}
+
+/* Hidden home / community feeds, by CSS so they never show on load */
+html[data-rf-hide-feed][data-rf-home] shreddit-feed,
+html[data-rf-hide-community-feeds][data-rf-community] shreddit-feed {
+  display: none !important;
+}
+
 /* Ads: promoted posts in feeds, comment pages and sidebars (new and old Reddit) */
 html[data-rf-hide-ads] :is(
   shreddit-ad-post,
@@ -63,6 +75,8 @@ html[data-rf-hide-left-recent] :is(#left-sidebar-container, reddit-sidebar-nav, 
 
 /* Hidden home feed / end of feed notes */
 [data-rf-feed-hidden]::before,
+html[data-rf-hide-feed][data-rf-home] :has(> shreddit-feed)::before,
+html[data-rf-hide-community-feeds][data-rf-community] :has(> shreddit-feed)::before,
 [data-rf-ended]::after {
   display: block;
   box-sizing: border-box;
@@ -77,11 +91,13 @@ html[data-rf-hide-left-recent] :is(#left-sidebar-container, reddit-sidebar-nav, 
   white-space: pre-line;
 }
 
-[data-rf-feed-hidden]::before {
+[data-rf-feed-hidden]::before,
+html[data-rf-hide-feed][data-rf-home] :has(> shreddit-feed)::before {
   content: "Home feed hidden by Reddit Focus\A Search, your communities and messages still work.";
 }
 
-[data-rf-feed-hidden="community"]::before {
+[data-rf-feed-hidden="community"]::before,
+html[data-rf-hide-community-feeds][data-rf-community] :has(> shreddit-feed)::before {
   content: "Community feed hidden by Reddit Focus\A Search this community or post as usual.";
 }
 

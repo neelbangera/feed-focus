@@ -313,6 +313,7 @@
   function syncHome() {
     const isHome = HOME_PATHS.test(location.pathname);
     root.toggleAttribute('data-rf-home', isHome);
+    root.toggleAttribute('data-rf-community', !isHome && COMMUNITY_FEED.test(location.pathname));
     return isHome;
   }
 
@@ -321,6 +322,7 @@
   }
 
   function applySettings(settings) {
+    root.removeAttribute('data-rf-pending');
     on = rfEffective(settings);
     for (const [flag, attr] of Object.entries(ROOT_ATTRS)) root.toggleAttribute(attr, on[flag]);
     // Re-hide in the same task as the reset, so the page never paints in between.
@@ -329,6 +331,10 @@
     run();
   }
 
+  // Settings load asynchronously; until they do, CSS keeps anything we might hide
+  // invisible so it can't flash in. The timeout is a safety net if storage fails.
+  root.setAttribute('data-rf-pending', '');
+  setTimeout(() => root.removeAttribute('data-rf-pending'), 1000);
   syncHome();
   rfLoad().then(applySettings);
   chrome.storage.onChanged.addListener((changes, area) => {
