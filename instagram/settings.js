@@ -1,4 +1,4 @@
-// Shared by the content script and the popup.
+// Shared by the Instagram content script and the popup.
 const IF_DEFAULTS = {
   enabled: true,
   blockAll: false,
@@ -19,4 +19,10 @@ function ifEffective(settings) {
     on[flag] = Boolean(settings.enabled && (settings.blockAll || settings[flag]));
   }
   return on;
+}
+
+// Settings live under one storage key per site so the sites don't collide.
+async function ifLoad() {
+  const stored = await chrome.storage.sync.get('instagram');
+  return { ...IF_DEFAULTS, ...stored.instagram };
 }

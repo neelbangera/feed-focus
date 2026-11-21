@@ -265,9 +265,9 @@
   }
 
   syncHome();
-  chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
+  ifLoad().then(applySettings);
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'sync') chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
+    if (area === 'sync' && changes.instagram) ifLoad().then(applySettings);
   });
 
   new MutationObserver(schedule).observe(root, { childList: true, subtree: true });

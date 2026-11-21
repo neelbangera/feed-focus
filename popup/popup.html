@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Feed Focus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../icons/icon32.png" alt="" width="24" height="24">
+      <h1>Feed Focus</h1>
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-instagram" data-tab="instagram" aria-controls="panel-instagram">Instagram</button>
+    <button type="button" role="tab" id="tab-reddit" data-tab="reddit" aria-controls="panel-reddit">Reddit</button>
+  </div>
+
+  <!-- Instagram -->
+  <section class="panel" id="panel-instagram" data-site="instagram" role="tabpanel" aria-labelledby="tab-instagram" hidden>
+    <label class="row row-site">
+      <span class="text">
+        <span class="label">On for Instagram</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="enabled"><span class="track"></span></span>
+    </label>
+
+    <div class="options">
+      <label class="row row-hero">
+        <span class="text">
+          <span class="label">Block everything</span>
+          <span class="hint">Feed, stories, Reels, Explore and suggestions. Messages, search and profiles still work.</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="blockAll"><span class="track"></span></span>
+      </label>
+
+      <h2>Home feed</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">End feed after people you follow</span>
+            <span class="hint">No infinite scroll. The feed stops at "You're all caught up".</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="endFeed" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text"><span class="label">Hide feed entirely</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideFeed" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text"><span class="label">Hide stories</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideStories" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide suggestions &amp; ads</span>
+            <span class="hint">Suggested posts, sponsored posts and suggested accounts.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideSuggested" data-sub><span class="track"></span></span>
+        </label>
+      </div>
+
+      <h2>Everywhere</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Block Reels</span>
+            <span class="hint">Hides the Reels button and feed. Reels friends send still play.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideReels" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text"><span class="label">Block Explore</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideExplore" data-sub><span class="track"></span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Reddit -->
+  <section class="panel" id="panel-reddit" data-site="reddit" role="tabpanel" aria-labelledby="tab-reddit" hidden>
+    <label class="row row-site">
+      <span class="text">
+        <span class="label">On for Reddit</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="enabled"><span class="track"></span></span>
+    </label>
+
+    <div class="options">
+      <label class="row row-hero">
+        <span class="text">
+          <span class="label">Block everything</span>
+          <span class="hint">Home feed, Popular, All, recommendations and ads. Communities you open, search and messages still work.</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="blockAll"><span class="track"></span></span>
+      </label>
+
+      <h2>Feeds</h2>
+      <div class="group">
+        <div>
+          <label class="row">
+            <span class="text">
+              <span class="label">Stop infinite scroll</span>
+              <span class="hint">Feeds end after a set number of posts.</span>
+            </span>
+            <span class="switch"><input type="checkbox" data-key="endFeed" data-sub><span class="track"></span></span>
+          </label>
+          <label class="limit">
+            Posts per feed
+            <select data-key="feedLimit">
+              <option value="10">10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+              <option value="100">100</option>
+            </select>
+          </label>
+        </div>
+        <label class="row">
+          <span class="text"><span class="label">Hide home feed</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideFeed" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide recommendations</span>
+            <span class="hint">Posts from communities you haven't joined, "More posts you may like", popular communities and trending searches.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideRecommended" data-sub><span class="track"></span></span>
+        </label>
+      </div>
+
+      <h2>Everywhere</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Block Popular, All &amp; Explore</span>
+            <span class="hint">Hides the links and blocks the pages.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hidePopular" data-sub><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide ads</span>
+            <span class="hint">Promoted posts in feeds, comments and sidebars.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideAds" data-sub><span class="track"></span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
+  <p class="footer" id="status">Changes apply instantly.</p>
+
+  <script src="../instagram/settings.js"></script>
+  <script src="../reddit/settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
