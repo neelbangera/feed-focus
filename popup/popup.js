@@ -12,7 +12,9 @@ function render(site) {
   const panel = document.querySelector(`.panel[data-site="${site}"]`);
   const s = settings[site];
   for (const input of panel.querySelectorAll('input[data-key]')) {
-    const locked = input.hasAttribute('data-sub') && s.blockAll;
+    // A toggle is locked on while its parent ("Block everything", "Hide entire sidebar") is on.
+    const parent = input.dataset.parent;
+    const locked = Boolean(parent && s[parent]);
     input.checked = locked || Boolean(s[input.dataset.key]);
     input.disabled = locked;
     input.closest('.row')?.classList.toggle('locked', locked);

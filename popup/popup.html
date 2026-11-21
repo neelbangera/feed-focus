@@ -43,22 +43,22 @@
             <span class="label">End feed after people you follow</span>
             <span class="hint">No infinite scroll. The feed stops at "You're all caught up".</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="endFeed" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="endFeed" data-parent="blockAll"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text"><span class="label">Hide feed entirely</span></span>
-          <span class="switch"><input type="checkbox" data-key="hideFeed" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideFeed" data-parent="blockAll"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text"><span class="label">Hide stories</span></span>
-          <span class="switch"><input type="checkbox" data-key="hideStories" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideStories" data-parent="blockAll"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text">
             <span class="label">Hide suggestions &amp; ads</span>
             <span class="hint">Suggested posts, sponsored posts and suggested accounts.</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="hideSuggested" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideSuggested" data-parent="blockAll"><span class="track"></span></span>
         </label>
       </div>
 
@@ -69,11 +69,11 @@
             <span class="label">Block Reels</span>
             <span class="hint">Hides the Reels button and feed. Reels friends send still play.</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="hideReels" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideReels" data-parent="blockAll"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text"><span class="label">Block Explore</span></span>
-          <span class="switch"><input type="checkbox" data-key="hideExplore" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideExplore" data-parent="blockAll"><span class="track"></span></span>
         </label>
       </div>
     </div>
@@ -105,7 +105,7 @@
               <span class="label">Stop infinite scroll</span>
               <span class="hint">Feeds end after a set number of posts.</span>
             </span>
-            <span class="switch"><input type="checkbox" data-key="endFeed" data-sub><span class="track"></span></span>
+            <span class="switch"><input type="checkbox" data-key="endFeed" data-parent="blockAll"><span class="track"></span></span>
           </label>
           <label class="limit">
             Posts per feed
@@ -119,14 +119,21 @@
         </div>
         <label class="row">
           <span class="text"><span class="label">Hide home feed</span></span>
-          <span class="switch"><input type="checkbox" data-key="hideFeed" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideFeed" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide community feeds</span>
+            <span class="hint">Subreddit pages keep their header, info and search, but no post list.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideCommunityFeeds"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text">
             <span class="label">Hide recommendations</span>
             <span class="hint">Posts from communities you haven't joined, "More posts you may like", popular communities and trending searches.</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="hideRecommended" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideRecommended" data-parent="blockAll"><span class="track"></span></span>
         </label>
       </div>
 
@@ -137,14 +144,56 @@
             <span class="label">Block Popular, All &amp; Explore</span>
             <span class="hint">Hides the links and blocks the pages.</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="hidePopular" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hidePopular" data-parent="blockAll"><span class="track"></span></span>
         </label>
         <label class="row">
           <span class="text">
             <span class="label">Hide ads</span>
             <span class="hint">Promoted posts in feeds, comments and sidebars.</span>
           </span>
-          <span class="switch"><input type="checkbox" data-key="hideAds" data-sub><span class="track"></span></span>
+          <span class="switch"><input type="checkbox" data-key="hideAds" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+      </div>
+
+      <h2>Left sidebar</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide entire sidebar</span>
+            <span class="hint">Home, Popular and your communities stay reachable from the top bar and search.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftSidebar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Recent</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftRecent" data-parent="hideLeftSidebar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Custom feeds</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftCustomFeeds" data-parent="hideLeftSidebar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Communities</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftCommunities" data-parent="hideLeftSidebar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Resources</span>
+            <span class="hint">About, Help, Blog, Careers and the like.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftResources" data-parent="hideLeftSidebar"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Games</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideLeftGames" data-parent="hideLeftSidebar"><span class="track"></span></span>
         </label>
       </div>
     </div>

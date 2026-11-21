@@ -10,6 +10,9 @@
     hideRecommended: 'data-rf-hide-recommended',
     hideAds: 'data-rf-hide-ads',
     hidePopular: 'data-rf-hide-popular',
+    hideCommunityFeeds: 'data-rf-hide-community-feeds',
+    hideLeftSidebar: 'data-rf-hide-left-sidebar',
+    hideLeftRecent: 'data-rf-hide-left-recent',
   };
 
   // Reddit's page is built from custom elements (shreddit-*), which are far
@@ -20,6 +23,9 @@
   const SIDEBAR_COLUMNS = '#right-sidebar-container, #left-sidebar-container, reddit-sidebar-nav';
   const SIDEBARS = `aside, ${SIDEBAR_COLUMNS}`;
   const HOME_PATHS = /^\/((best|hot|new|top|rising)\/?)?$/;
+  // A community's own feed (/r/name/, /r/name/new/ ...), not its posts or wiki.
+  const COMMUNITY_FEED = /^\/r\/[^/]+\/?((best|hot|new|top|rising|controversial)\/?)?$/i;
+  const LEFT_SIDEBAR = '#left-sidebar-container, reddit-sidebar-nav, #left-sidebar';
 
   // Labels Reddit puts above posts from communities you haven't joined.
   const RECOMMENDED_LABEL = /Because you('ve| visited| joined| showed)|Popular on Reddit|Popular near you|Similar to r\/|Suggested for you|Recommended for you/i;
@@ -143,10 +149,11 @@
   // ---------- feeds ----------
 
   function applyFeed(feed, isHome, main) {
-    if (isHome && on.hideFeed) {
+    const isCommunity = !isHome && COMMUNITY_FEED.test(location.pathname);
+    if ((isHome && on.hideFeed) || (isCommunity && on.hideCommunityFeeds)) {
       hide(feed, 'feed');
       hideFollowing(feed, main, 'feed');
-      feed.parentElement?.setAttribute('data-rf-feed-hidden', '');
+      feed.parentElement?.setAttribute('data-rf-feed-hidden', isHome ? 'home' : 'community');
       return;
     }
 
@@ -200,6 +207,27 @@
     }
   }
 
+  // ---------- left sidebar ----------
+
+  // Hide individual sections ("Recent", "Communities" ...) by their heading. Headings
+  // that are links are skipped, so the "Communities" link under Resources doesn't count.
+  function applyLeftSidebar() {
+    const nav = document.querySelector(LEFT_SIDEBAR);
+    if (!nav) return;
+    for (const [flag, labels] of Object.entries(RF_LEFT_SECTIONS)) {
+      if (!on[flag]) continue;
+      const expr = `.//*[not(ancestor-or-self::a)][text()[${labels.map((l) => `${LOWER}="${l}"`).join(' or ')}]]`;
+      for (const heading of xAll(expr, nav)) {
+        // Prefer the outer section wrapper so no empty spacing is left behind.
+        const box =
+          heading.closest('faceplate-expandable-section-helper') ||
+          heading.closest('details, section') ||
+          heading.closest('summary')?.parentElement;
+        if (box && box !== nav && nav.contains(box)) hide(box, 'left-sidebar');
+      }
+    }
+  }
+
   // ---------- main loop ----------
 
   function run() {
@@ -218,6 +246,7 @@
     const main = document.querySelector('main, #main-content, [role="main"]') || document.body;
     feedMain = main;
     if (on.hideRecommended) applyRelated();
+    if (!on.hideLeftSidebar) applyLeftSidebar();
     const feed = document.querySelector('shreddit-feed');
     if (feed) applyFeed(feed, isHome, main);
   }

@@ -42,9 +42,14 @@ Instagram puts a "You're all caught up" box between posts from people you follow
 | Block everything | off | Turns on every block below. Communities you open, search and messages still work |
 | Stop infinite scroll | on, 25 posts | Every feed ends after 10, 25, 50 or 100 posts. Ads and hidden posts don't count |
 | Hide home feed | off | Replaces the home feed with a note. Community feeds still show |
+| Hide community feeds | off | Removes the post list on subreddit pages (`/r/name/` and its sort tabs). The header, info, search and individual posts still work |
 | Hide recommendations | on | Home feed posts from communities you haven't joined, "More posts you may like", "Popular communities", the home page's right column, and trending searches |
 | Block Popular, All & Explore | on | Hides the links and blocks `/r/popular`, `/r/all` and `/explore` |
 | Hide ads | on | Promoted posts in feeds, comment pages and sidebars |
+| Hide entire left sidebar | off | Removes the left sidebar |
+| Hide Recent / Custom feeds / Communities / Resources / Games | off | Removes just that section of the left sidebar, found by its heading |
+
+"Block everything" doesn't touch the community feed and left sidebar options, since those are layout choices rather than distractions.
 
 Once a feed reaches the post limit, the extension hides everything after the last allowed post, including the hidden "load more" elements, and stops scrolling there. On old.reddit.com only ad hiding and the Popular/All block apply, since old Reddit already uses pages instead of infinite scroll.
 

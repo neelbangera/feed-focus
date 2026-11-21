@@ -41,6 +41,12 @@ html[data-rf-hide-recommended] #reddit-trending-searches-partial-container {
   display: none !important;
 }
 
+/* Left sidebar: all of it, or the Recent list (also hidden by heading in content.js) */
+html[data-rf-hide-left-sidebar] :is(#left-sidebar-container, reddit-sidebar-nav, #left-sidebar),
+html[data-rf-hide-left-recent] :is(#left-sidebar-container, reddit-sidebar-nav, #left-sidebar) reddit-recent-pages {
+  display: none !important;
+}
+
 /* Hidden home feed / end of feed notes */
 [data-rf-feed-hidden]::before,
 [data-rf-ended]::after {
@@ -59,6 +65,10 @@ html[data-rf-hide-recommended] #reddit-trending-searches-partial-container {
 
 [data-rf-feed-hidden]::before {
   content: "Home feed hidden by Reddit Focus\A Search, your communities and messages still work.";
+}
+
+[data-rf-feed-hidden="community"]::before {
+  content: "Community feed hidden by Reddit Focus\A Search this community or post as usual.";
 }
 
 [data-rf-ended]::after {
