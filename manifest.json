@@ -67,7 +67,8 @@
     {
       "matches": [
         "https://www.espn.com/*",
-        "https://espn.com/*"
+        "https://espn.com/*",
+        "https://*.espn.com/*"
       ],
       "js": [
         "espn/settings.js",
@@ -77,6 +78,18 @@
         "espn/content.css"
       ],
       "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.espn.com/*",
+        "https://espn.com/*",
+        "https://*.espn.com/*"
+      ],
+      "js": [
+        "espn/media.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ]
 }

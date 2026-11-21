@@ -66,6 +66,10 @@
       if (title.closest(`[${HIDDEN}]`) || inSiteMenu(title)) continue;
       sectionOf(title).setAttribute(HIDDEN, '');
     }
+    // Mark sections the style rules hide too, so media.js (in the page) can see them.
+    if (hiddenSelector) {
+      document.querySelectorAll(hiddenSelector).forEach((el) => el.hasAttribute(HIDDEN) || el.setAttribute(HIDDEN, ''));
+    }
     document.querySelectorAll('video, audio').forEach((media) => {
       if (inHiddenSection(media)) silence(media);
     });
@@ -131,6 +135,7 @@
 
   function applySettings(settings) {
     const titles = efTitles(settings);
+    document.documentElement.toggleAttribute('data-ef-active', titles.length > 0);
     updateStyle(titles);
     expr = titles.length ? `//*[text()[${titles.map((t) => `${LOWER}=${quote(t)}`).join(' or ')}]]` : null;
     // Unhide and re-hide in the same task, so nothing flashes in between.
