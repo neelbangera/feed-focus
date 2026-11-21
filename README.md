@@ -46,6 +46,7 @@ Instagram puts a "You're all caught up" box between posts from people you follow
 | Hide recommendations | on | Home feed posts from communities you haven't joined, "More posts you may like", "Popular communities", the home page's right column, and trending searches |
 | Block Popular, All & Explore | on | Hides the links and blocks `/r/popular`, `/r/all` and `/explore` |
 | Hide ads | on | Promoted posts in feeds, comment pages and sidebars |
+| Hide recent posts | off | The "Recent posts" list of posts you've viewed, in the right sidebar on any page |
 | Hide entire left sidebar | off | Removes the left sidebar |
 | Hide Recent / Custom feeds / Communities / Resources / Games | off | Removes just that section of the left sidebar, found by its heading |
 

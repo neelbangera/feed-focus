@@ -35,7 +35,7 @@
   const RELATED_HEADINGS = ['more posts you may like', 'related posts', 'similar posts', 'popular communities', 'related answers'];
   const LOWER = 'translate(normalize-space(), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")';
   const MAX_CLIMB = 6;
-  const RELATED_SECTION = `//*[text()[${RELATED_HEADINGS.map((h) => `${LOWER}="${h}"`).join(' or ')}]]`;
+  const RECENT_POSTS_HEADINGS = ['recent posts'];
 
   let on = {};
   let lastPath = null;
@@ -178,15 +178,17 @@
     }
   }
 
-  // "More posts you may like", "Popular communities" and similar widgets.
-  function applyRelated() {
-    for (const heading of xAll(RELATED_SECTION, document.body)) {
-      if (isHidden(heading)) continue;
+  // Widgets like "More posts you may like" or "Recent posts", found by their heading.
+  // The left sidebar has its own options, so headings there are skipped.
+  function hideWidgets(headings, why) {
+    const expr = `//*[text()[${headings.map((h) => `${LOWER}="${h}"`).join(' or ')}]]`;
+    for (const heading of xAll(expr, document.body)) {
+      if (isHidden(heading) || heading.closest(LEFT_SIDEBAR)) continue;
       const box = heading.closest('aside, section, faceplate-partial');
       // Only take the box if it's this one widget, not a whole column of them.
       const singleWidget = box && box.querySelectorAll('h1, h2, h3, h4').length <= 1;
       if (singleWidget && !box.querySelector(MAIN_CONTENT) && !box.matches(SIDEBAR_COLUMNS)) {
-        hide(box, 'recommended');
+        hide(box, why);
         continue;
       }
       // No obvious container: climb to the largest ancestor that holds no posts or
@@ -203,7 +205,7 @@
       ) {
         n = n.parentElement;
       }
-      hide(n, 'recommended');
+      hide(n, why);
     }
   }
 
@@ -245,7 +247,8 @@
 
     const main = document.querySelector('main, #main-content, [role="main"]') || document.body;
     feedMain = main;
-    if (on.hideRecommended) applyRelated();
+    if (on.hideRecommended) hideWidgets(RELATED_HEADINGS, 'recommended');
+    if (on.hideRecentPosts) hideWidgets(RECENT_POSTS_HEADINGS, 'recent-posts');
     if (!on.hideLeftSidebar) applyLeftSidebar();
     const feed = document.querySelector('shreddit-feed');
     if (feed) applyFeed(feed, isHome, main);

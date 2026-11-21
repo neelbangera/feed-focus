@@ -8,6 +8,7 @@ const RF_DEFAULTS = {
   hideRecommended: true,
   hideAds: true,
   hidePopular: true,
+  hideRecentPosts: false,
   hideCommunityFeeds: false,
   hideLeftSidebar: false,
   hideLeftRecent: false,
@@ -18,7 +19,7 @@ const RF_DEFAULTS = {
 };
 
 // Individual blocks that "Block everything" switches on.
-const RF_FLAGS = ['hideFeed', 'endFeed', 'hideRecommended', 'hideAds', 'hidePopular'];
+const RF_FLAGS = ['hideFeed', 'endFeed', 'hideRecommended', 'hideAds', 'hidePopular', 'hideRecentPosts'];
 
 // Layout choices that "Block everything" leaves alone.
 const RF_EXTRA_FLAGS = ['hideCommunityFeeds', 'hideLeftSidebar'];
