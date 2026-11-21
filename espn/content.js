@@ -12,6 +12,9 @@
 
   let expr = null;
   let style = null;
+  // Matches the sections the style rules hide, for finding media inside them.
+  let hiddenSelector = null;
+  const silenced = new Set();
 
   function quote(text) {
     // XPath 1.0 has no escapes; concat() handles titles containing double quotes.
@@ -61,11 +64,50 @@
     for (let i = 0; i < result.snapshotLength; i++) {
       const title = result.snapshotItem(i);
       if (title.closest(`[${HIDDEN}]`) || inSiteMenu(title)) continue;
-      const section = sectionOf(title);
-      section.setAttribute(HIDDEN, '');
-      // Hidden video players can keep streaming; stop them.
-      section.querySelectorAll('video').forEach((video) => video.pause());
+      sectionOf(title).setAttribute(HIDDEN, '');
     }
+    document.querySelectorAll('video, audio').forEach((media) => {
+      if (inHiddenSection(media)) silence(media);
+    });
+  }
+
+  // ---------- media in hidden sections ----------
+  // Hiding a section doesn't stop its player: ESPN starts videos from script whenever it
+  // likes, so they'd play unseen with sound. Pause and mute them every time they start.
+
+  function inHiddenSection(el) {
+    return Boolean(el.closest(`[${HIDDEN}]`) || (hiddenSelector && el.closest(hiddenSelector)));
+  }
+
+  function silence(media) {
+    if (!media.muted) {
+      media.muted = true;
+      silenced.add(media);
+    }
+    if (!media.paused) media.pause();
+  }
+
+  // Give sound back to anything that's no longer in a hidden section (after a title is
+  // removed from the list).
+  function restoreSound() {
+    for (const media of silenced) {
+      if (!media.isConnected || !inHiddenSection(media)) {
+        if (media.isConnected) media.muted = false;
+        silenced.delete(media);
+      }
+    }
+  }
+
+  for (const type of ['play', 'playing']) {
+    // Media events don't bubble, but capturing listeners still see them.
+    document.addEventListener(
+      type,
+      (event) => {
+        const media = event.target;
+        if (media instanceof HTMLMediaElement && inHiddenSection(media)) silence(media);
+      },
+      true,
+    );
   }
 
   // ESPN labels each section's header bar with its title (aria-label), so CSS can hide
@@ -80,9 +122,11 @@
       style.id = 'ef-sections';
       document.documentElement.appendChild(style);
     }
-    style.textContent = titles
-      .map((t) => `:is(section, aside, div):has(> :is(header, .Card__Header)[aria-label=${cssString(t)} i]) { display: none !important; }`)
-      .join('\n');
+    const selectors = titles.map(
+      (t) => `:is(section, aside, div):has(> :is(header, .Card__Header)[aria-label=${cssString(t)} i])`,
+    );
+    hiddenSelector = selectors.length ? selectors.join(', ') : null;
+    style.textContent = selectors.map((sel) => `${sel} { display: none !important; }`).join('\n');
   }
 
   function applySettings(settings) {
@@ -92,6 +136,7 @@
     // Unhide and re-hide in the same task, so nothing flashes in between.
     document.querySelectorAll(`[${HIDDEN}]`).forEach((el) => el.removeAttribute(HIDDEN));
     run();
+    restoreSound();
   }
 
   efLoad().then(applySettings);
