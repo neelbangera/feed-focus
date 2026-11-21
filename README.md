@@ -31,6 +31,7 @@ Each site's settings are stored under their own key (`instagram`, `reddit`), so 
 | Hide suggestions & ads | on | Suggested and sponsored posts, and the "Suggested for you" sidebar |
 | Block Reels | on | Hides the Reels button and profile Reels tabs and blocks the `/reels/` feed. Single reels friends send you (`/reel/…`) still play |
 | Block Explore | on | Hides the Explore link and blocks `/explore/` |
+| Don't autoplay videos | on | Videos only play (and download) when you click them. Not affected by "Block everything" |
 
 Instagram puts a "You're all caught up" box between posts from people you follow and its endless suggested posts. The extension keeps that box, hides everything after it, and stops scrolling at its bottom edge. If the box is missing, three suggested posts in a row count as the end.
 

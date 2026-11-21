@@ -34,6 +34,10 @@
   // The last thing in the feed worth seeing; scrolling stops at its bottom edge.
   let feedEnd = null;
   let feedMain = null;
+  // Found once and reused while still on the page, so each pass doesn't rescan the feed.
+  let banner = null;
+  let sidebarBox = null;
+  let storyTray = null;
   const END_PADDING = 32;
 
   // ---------- helpers ----------
@@ -48,6 +52,9 @@
 
   function resetMarks() {
     feedEnd = null;
+    banner = null;
+    sidebarBox = null;
+    storyTray = null;
     for (const attr of MARKS) {
       document.querySelectorAll(`[${attr}]`).forEach((el) => el.removeAttribute(attr));
     }
@@ -165,19 +172,29 @@
   // ---------- home page ----------
 
   function applyStories(main) {
+    if (storyTray?.isConnected) return;
     const items = [...main.querySelectorAll('a[href^="/stories/"], [aria-label*="story" i]')].filter(
       (el) => !el.closest('article'),
     );
     if (items.length === 0) return;
     const tray = lowestCommonAncestor(items);
-    // Before posts exist we can't tell where the tray ends, so only hide the tray itself.
-    hide(main.querySelector('article') ? sectionOf(tray, main) : tray, 'stories');
+    // Before posts exist we can't tell where the tray ends, so only hide the tray itself
+    // and look again on the next pass.
+    if (main.querySelector('article')) {
+      storyTray = sectionOf(tray, main);
+      hide(storyTray, 'stories');
+    } else {
+      hide(tray, 'stories');
+    }
   }
 
   function applySidebarSuggestions(main) {
-    if (!main.querySelector('article')) return;
+    if (sidebarBox?.isConnected || !main.querySelector('article')) return;
     const label = xFirst(SIDEBAR_SUGGESTIONS, main);
-    if (label) hide(sectionOf(label, main), 'suggested');
+    if (label) {
+      sidebarBox = sectionOf(label, main);
+      hide(sidebarBox, 'suggested');
+    }
   }
 
   function applyFeed(main) {
@@ -199,7 +216,7 @@
     }
 
     if (on.endFeed) {
-      const banner = xFirst(END_OF_FOLLOWING, main);
+      if (!banner?.isConnected || !main.contains(banner)) banner = xFirst(END_OF_FOLLOWING, main);
       if (banner) {
         // Keep Instagram's own "You're all caught up" box, drop everything after it.
         feedEnd = sectionOf(banner, main);
@@ -233,6 +250,8 @@
     }
 
     const isHome = syncHome();
+
+    if (on.noAutoplay) holdVideos();
 
     const section = blockedSection();
     renderOverlay(section);
@@ -334,15 +353,71 @@
     true,
   );
 
-  // Reels autoplay with sound; stop anything that starts on a blocked page.
+  // ---------- videos ----------
+  // Reels autoplay with sound, so anything that starts on a blocked page is stopped.
+  // With "Don't autoplay videos", feed videos only play after you click them, so they
+  // don't download while you scroll past.
+
+  let lastTap = { time: 0, target: null };
+  window.addEventListener('pointerdown', (event) => {
+    lastTap = { time: performance.now(), target: event.target };
+  }, true);
+
+  // Whether `target` is part of the same post or player as `video`: climb from the video
+  // until something contains the target, but stop once we reach another video's area.
+  function nearVideo(video, target) {
+    if (!(target instanceof Node)) return false;
+    let n = video;
+    for (let depth = 0; n && depth < 8; depth++, n = n.parentElement) {
+      if (n.contains(target)) return true;
+      if (n.parentElement?.querySelectorAll('video').length > 1) return false;
+    }
+    return false;
+  }
+
+  function tappedFor(video) {
+    return performance.now() - lastTap.time < 1500 && nearVideo(video, lastTap.target);
+  }
+
   document.addEventListener(
     'play',
     (event) => {
-      if (blockedSection() && event.target instanceof HTMLVideoElement) {
-        event.target.muted = true;
-        event.target.pause();
+      const video = event.target;
+      if (!(video instanceof HTMLVideoElement)) return;
+      if (blockedSection()) {
+        video.muted = true;
+        video.pause();
+      } else if (on.noAutoplay && !tappedFor(video)) {
+        video.pause();
+        video.setAttribute('data-if-held', '');
+      } else {
+        video.removeAttribute('data-if-held');
       }
     },
     true,
   );
+
+  // Instagram still thinks a held video is playing, so its own click handler may pause
+  // it instead. If the video is still paused just after the click, start it.
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!on.noAutoplay) return;
+      const held = [...document.querySelectorAll('video[data-if-held]')].find((v) => nearVideo(v, event.target));
+      if (!held) return;
+      setTimeout(() => {
+        if (held.paused) held.play().catch(() => {});
+      }, 60);
+    },
+    true,
+  );
+
+  // Don't let new videos buffer before they're played.
+  function holdVideos() {
+    document.querySelectorAll('video:not([data-if-preload])').forEach((video) => {
+      video.setAttribute('data-if-preload', '');
+      video.preload = 'none';
+      video.autoplay = false;
+    });
+  }
 })();
