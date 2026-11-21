@@ -29,6 +29,10 @@
   let timer = null;
   let overlay = null;
   const suggestedCache = new WeakMap();
+  // The last thing in the feed worth seeing; scrolling stops at its bottom edge.
+  let feedEnd = null;
+  let feedMain = null;
+  const END_PADDING = 32;
 
   // ---------- helpers ----------
 
@@ -41,6 +45,7 @@
   }
 
   function resetMarks() {
+    feedEnd = null;
     for (const attr of MARKS) {
       document.querySelectorAll(`[${attr}]`).forEach((el) => el.removeAttribute(attr));
     }
@@ -112,7 +117,8 @@
 
   function blockedSection() {
     const path = location.pathname;
-    if (on.hideReels && /^\/reels?(\/|$)/.test(path)) return 'Reels';
+    // Only the Reels feed. Single reels (/reel/<id>/) that friends send stay viewable.
+    if (on.hideReels && /^\/reels(\/|$)/.test(path)) return 'Reels';
     if (on.hideExplore && /^\/explore(\/|$)/.test(path)) return 'Explore';
     return null;
   }
@@ -194,7 +200,8 @@
       const banner = xFirst(END_OF_FOLLOWING, main);
       if (banner) {
         // Keep Instagram's own "You're all caught up" box, drop everything after it.
-        hideFollowing(sectionOf(banner, main), main, 'end');
+        feedEnd = sectionOf(banner, main);
+        hideFollowing(feedEnd, main, 'end');
         return;
       }
       const streakStart = firstOfSuggestedStreak(articles);
@@ -202,7 +209,10 @@
         const item = sectionOf(streakStart, main);
         hide(item, 'end');
         hideFollowing(item, main, 'end');
-        feed?.setAttribute('data-if-ended', '');
+        if (feed) {
+          feed.setAttribute('data-if-ended', '');
+          feedEnd = feed;
+        }
       }
     }
   }
@@ -227,8 +237,9 @@
     renderOverlay(section);
     if (section || !isHome) return;
 
-    const main = document.querySelector('main');
+    const main = document.querySelector('main, [role="main"]');
     if (!main) return;
+    feedMain = main;
     if (on.hideStories) applyStories(main);
     if (on.hideSuggested) applySidebarSuggestions(main);
     applyFeed(main);
@@ -260,6 +271,53 @@
       schedule();
     }
   }, 400);
+
+  // ---------- stop scrolling at the end of the feed ----------
+  // Instagram's feed is virtualized and loads more based on scroll position, so
+  // hiding the posts after the end isn't enough: the scroll itself has to stop.
+
+  // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it).
+  function overscroll() {
+    if (!on.endFeed || on.hideFeed || !feedEnd?.isConnected || location.pathname !== '/') return 0;
+    return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
+  }
+
+  window.addEventListener(
+    'scroll',
+    (event) => {
+      const over = overscroll();
+      if (over <= 0) return;
+      const scroller = event.target === document ? document.scrollingElement : event.target;
+      if (!(scroller instanceof Element) || !scroller.contains(feedEnd)) return;
+      scroller.scrollTop -= Math.min(over, scroller.scrollTop);
+    },
+    true,
+  );
+
+  // Block wheel and key scrolling past the end up front so the page doesn't bounce back.
+  function atEnd(target) {
+    return overscroll() > -1 && target instanceof Node && feedMain?.contains(target);
+  }
+
+  window.addEventListener(
+    'wheel',
+    (event) => {
+      if (event.deltaY > 0 && atEnd(event.target)) event.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
+
+  window.addEventListener(
+    'keydown',
+    (event) => {
+      const keys = ['ArrowDown', 'PageDown', 'End', ' ', 'Spacebar'];
+      if (!keys.includes(event.key) || event.target.isContentEditable) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+      const target = event.target === document.body ? feedMain : event.target;
+      if (atEnd(target)) event.preventDefault();
+    },
+    true,
+  );
 
   // Reels autoplay with sound; stop anything that starts on a blocked page.
   document.addEventListener(

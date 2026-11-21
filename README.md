@@ -18,12 +18,12 @@ A Chrome extension (Manifest V3) that hides the distracting parts of instagram.c
 | Hide feed entirely | off | Replaces the home feed with a note |
 | Hide stories | off | Removes the story tray |
 | Hide suggestions & ads | on | Suggested posts, sponsored posts, and the "Suggested for you" sidebar |
-| Block Reels | on | Hides the Reels tab and profile Reels tabs, and blocks `/reels/` and `/reel/…` pages |
+| Block Reels | on | Hides the Reels button and profile Reels tabs and blocks the `/reels/` feed. Single reels friends send you (`/reel/…`) still play |
 | Block Explore | on | Hides the Explore link and blocks `/explore/` |
 
 ## How the feed ending works
 
-Instagram puts a "You're all caught up" box between posts from people you follow and its endless suggested posts. The extension keeps that box and hides everything after it, including the invisible element that triggers loading more posts, so the feed actually stops loading. If Instagram leaves the box out, three suggested posts in a row count as the end.
+Instagram puts a "You're all caught up" box between posts from people you follow and its endless suggested posts. The extension keeps that box, hides everything after it, and stops scrolling at the bottom of the box. Instagram loads more posts based on scroll position, so stopping the scroll is what ends the feed. If Instagram leaves the box out, three suggested posts in a row count as the end.
 
 ## Notes
 

@@ -4,7 +4,11 @@
   display: none !important;
 }
 
-/* Nav links and profile tabs */
+/* Nav links and profile tabs. The Reels nav link points at a specific reel
+   (/reels/<id>/), so match the prefix. Shared reels use /reel/<id>/ and stay visible. */
+html[data-if-hide-reels] a[href^="/reels/"],
+html[data-if-hide-reels] a[href="/reels"],
+html[data-if-hide-reels] a[href*="instagram.com/reels/"],
 html[data-if-hide-reels] a[href$="/reels/"],
 html[data-if-hide-explore] a[href="/explore/"] {
   display: none !important;
