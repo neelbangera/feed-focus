@@ -289,8 +289,11 @@
   // hiding the posts after the end isn't enough: the scroll itself has to stop.
 
   // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it).
+  // An end that isn't on screen (display: none, or part of a page kept in the background)
+  // measures as 0 and would block scrolling everywhere, so it never counts.
   function overscroll() {
     if (!on.endFeed || on.hideFeed || !feedEnd?.isConnected || location.pathname !== '/') return 0;
+    if (feedEnd.getClientRects().length === 0) return 0;
     return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
   }
 

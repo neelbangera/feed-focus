@@ -305,7 +305,10 @@
     if (on.hideRecommended) hideWidgets(RELATED_HEADINGS, 'recommended');
     if (on.hideRecentPosts) hideWidgets(RECENT_POSTS_HEADINGS, 'recent-posts');
     if (!on.hideLeftSidebar) applyLeftSidebar();
-    const feed = document.querySelector('shreddit-feed');
+    // Reddit can keep the previous page's feed in the background after navigating, so
+    // prefer the feed that's actually on screen.
+    const feeds = [...document.querySelectorAll('shreddit-feed')];
+    const feed = feeds.find((f) => f.getClientRects().length > 0) || feeds[0];
     if (feed) applyFeed(feed, isHome, main);
   }
 
@@ -358,8 +361,11 @@
   // end of the feed on screen and keeps Reddit from fetching more.
 
   // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it).
+  // An end that isn't on screen (display: none, or part of a page kept in the background)
+  // measures as 0 and would block scrolling everywhere, so it never counts.
   function overscroll() {
     if (!on.endFeed || !feedEnd?.isConnected || isHidden(feedEnd)) return 0;
+    if (feedEnd.getClientRects().length === 0) return 0;
     return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
   }
 
