@@ -36,12 +36,16 @@
   const LOWER = 'translate(normalize-space(), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")';
   const MAX_CLIMB = 6;
   const RECENT_POSTS_HEADINGS = ['recent posts'];
+  const HEADINGS = 'h1, h2, h3, h4, h5, h6, [role="heading"]';
+  // Shadow roots never worth searching for widgets (there are a lot of these).
+  const SKIP_SHADOW = 'shreddit-post, shreddit-ad-post, shreddit-comment, shreddit-comment-tree';
 
   let on = {};
   let lastPath = null;
   let timer = null;
   let overlay = null;
   const recommendedCache = new WeakMap();
+  const shadowHidden = new Set();
   // The last post allowed in the feed; scrolling stops at its bottom edge.
   let feedEnd = null;
   let feedMain = null;
@@ -60,16 +64,35 @@
     return nodes;
   }
 
+  // Like closest(), but continues from a shadow root out to its host element.
+  function composedClosest(el, selector) {
+    for (let n = el; n; n = n.parentElement || n.getRootNode().host) {
+      if (n.matches(selector)) return n;
+    }
+    return null;
+  }
+
   function hide(el, why) {
-    if (el && !el.hasAttribute(HIDDEN)) el.setAttribute(HIDDEN, why);
+    if (!el || el.hasAttribute(HIDDEN)) return;
+    el.setAttribute(HIDDEN, why);
+    // Our stylesheet doesn't reach inside shadow roots, so hide those inline.
+    if (el.getRootNode() !== document) {
+      el.style.setProperty('display', 'none', 'important');
+      shadowHidden.add(el);
+    }
   }
 
   function isHidden(el) {
-    return Boolean(el.closest(`[${HIDDEN}]`));
+    return Boolean(composedClosest(el, `[${HIDDEN}]`));
   }
 
   function resetMarks() {
     feedEnd = null;
+    for (const el of shadowHidden) {
+      el.style.removeProperty('display');
+      el.removeAttribute(HIDDEN);
+    }
+    shadowHidden.clear();
     for (const attr of MARKS) {
       document.querySelectorAll(`[${attr}]`).forEach((el) => el.removeAttribute(attr));
     }
@@ -179,34 +202,62 @@
   }
 
   // Widgets like "More posts you may like" or "Recent posts", found by their heading.
-  // The left sidebar has its own options, so headings there are skipped.
+  // Reddit draws some of these inside shadow roots, so those are searched too. The
+  // left sidebar has its own options, so headings there are skipped.
   function hideWidgets(headings, why) {
-    const expr = `//*[text()[${headings.map((h) => `${LOWER}="${h}"`).join(' or ')}]]`;
-    for (const heading of xAll(expr, document.body)) {
-      if (isHidden(heading) || heading.closest(LEFT_SIDEBAR)) continue;
-      const box = heading.closest('aside, section, faceplate-partial');
-      // Only take the box if it's this one widget, not a whole column of them.
-      const singleWidget = box && box.querySelectorAll('h1, h2, h3, h4').length <= 1;
-      if (singleWidget && !box.querySelector(MAIN_CONTENT) && !box.matches(SIDEBAR_COLUMNS)) {
-        hide(box, why);
-        continue;
+    const expr = `descendant-or-self::*[text()[${headings.map((h) => `${LOWER}="${h}"`).join(' or ')}]]`;
+    const scopes = [document.body, ...shadowRoots(document.body).flatMap((r) => [...r.children])];
+    for (const scope of scopes) {
+      for (const heading of xAll(expr, scope)) {
+        if (isHidden(heading) || composedClosest(heading, LEFT_SIDEBAR)) continue;
+        hide(widgetBox(heading), why);
       }
-      // No obvious container: climb to the largest ancestor that holds no posts or
-      // comments, a few levels at most so a stray match can't take out the page.
-      let n = heading;
-      for (
-        let depth = 0;
-        depth < MAX_CLIMB &&
-        n.parentElement &&
-        n.parentElement !== document.body &&
-        !n.parentElement.matches('main, aside, ' + SIDEBAR_COLUMNS) &&
-        !n.parentElement.querySelector(MAIN_CONTENT);
-        depth++
-      ) {
-        n = n.parentElement;
-      }
-      hide(n, why);
     }
+  }
+
+  function headingCount(node) {
+    return node.querySelectorAll(HEADINGS).length;
+  }
+
+  // The widget around a heading: its aside/section if that holds only this widget,
+  // otherwise the largest ancestor (a few levels at most) with no other heading and no
+  // posts. Climbs out of a shadow root when the root holds only this widget.
+  function widgetBox(heading) {
+    const box = heading.closest('aside, section, faceplate-partial');
+    if (box && headingCount(box) <= 1 && !box.querySelector(MAIN_CONTENT) && !box.matches(SIDEBAR_COLUMNS)) {
+      return box;
+    }
+    let n = heading;
+    for (let depth = 0; depth < MAX_CLIMB; depth++) {
+      let parent = n.parentElement;
+      if (!parent) {
+        const shadow = n.getRootNode();
+        if (!shadow.host || headingCount(shadow) > 1) break;
+        parent = shadow.host;
+      }
+      if (
+        parent === document.body ||
+        parent.matches('main, aside, ' + SIDEBAR_COLUMNS) ||
+        parent.querySelector(MAIN_CONTENT) ||
+        headingCount(parent) > 1
+      ) {
+        break;
+      }
+      n = parent;
+    }
+    return n;
+  }
+
+  // Open shadow roots (and the ones nested in them), skipping posts and comments.
+  function shadowRoots(scope, roots = []) {
+    const walker = document.createTreeWalker(scope, NodeFilter.SHOW_ELEMENT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      if (n.shadowRoot && !n.matches(SKIP_SHADOW)) {
+        roots.push(n.shadowRoot);
+        shadowRoots(n.shadowRoot, roots);
+      }
+    }
+    return roots;
   }
 
   // ---------- left sidebar ----------
@@ -268,8 +319,10 @@
   function applySettings(settings) {
     on = rfEffective(settings);
     for (const [flag, attr] of Object.entries(ROOT_ATTRS)) root.toggleAttribute(attr, on[flag]);
+    // Re-hide in the same task as the reset, so the page never paints in between.
     resetMarks();
-    schedule();
+    clearTimeout(timer);
+    run();
   }
 
   syncHome();

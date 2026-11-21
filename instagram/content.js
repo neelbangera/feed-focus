@@ -260,8 +260,10 @@
   function applySettings(settings) {
     on = ifEffective(settings);
     for (const [flag, attr] of Object.entries(ROOT_ATTRS)) root.toggleAttribute(attr, on[flag]);
+    // Re-hide in the same task as the reset, so the page never paints in between.
     resetMarks();
-    schedule();
+    clearTimeout(timer);
+    run();
   }
 
   syncHome();
