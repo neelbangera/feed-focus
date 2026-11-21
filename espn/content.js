@@ -11,6 +11,7 @@
   const MAX_CLIMB = 6;
 
   let expr = null;
+  let style = null;
 
   function quote(text) {
     // XPath 1.0 has no escapes; concat() handles titles containing double quotes.
@@ -29,6 +30,10 @@
   // The section a title belongs to: its <section>/<aside> if that holds only this one
   // titled block, otherwise the largest ancestor (a few levels up) with no other title.
   function sectionOf(title) {
+    // ESPN sections are a <section class="Card"> starting with a <header> title bar,
+    // so a title in a header bar names the block that header belongs to.
+    const bar = title.closest('header, .Card__Header');
+    if (bar?.parentElement && !bar.parentElement.matches(STOP)) return bar.parentElement;
     // A title that isn't a heading (or is a link) isn't in titleCount, so count it here.
     const own = isTitleHeading(title.closest(HEADINGS)) ? 0 : 1;
     const box = title.closest('section, aside');
@@ -56,12 +61,33 @@
     for (let i = 0; i < result.snapshotLength; i++) {
       const title = result.snapshotItem(i);
       if (title.closest(`[${HIDDEN}]`) || inSiteMenu(title)) continue;
-      sectionOf(title).setAttribute(HIDDEN, '');
+      const section = sectionOf(title);
+      section.setAttribute(HIDDEN, '');
+      // Hidden video players can keep streaming; stop them.
+      section.querySelectorAll('video').forEach((video) => video.pause());
     }
+  }
+
+  // ESPN labels each section's header bar with its title (aria-label), so CSS can hide
+  // matching sections the moment they're added, before any script runs.
+  function cssString(text) {
+    return `"${text.replace(/["\\]/g, '\\$&')}"`;
+  }
+
+  function updateStyle(titles) {
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'ef-sections';
+      document.documentElement.appendChild(style);
+    }
+    style.textContent = titles
+      .map((t) => `:is(section, aside, div):has(> :is(header, .Card__Header)[aria-label=${cssString(t)} i]) { display: none !important; }`)
+      .join('\n');
   }
 
   function applySettings(settings) {
     const titles = efTitles(settings);
+    updateStyle(titles);
     expr = titles.length ? `//*[text()[${titles.map((t) => `${LOWER}=${quote(t)}`).join(' or ')}]]` : null;
     // Unhide and re-hide in the same task, so nothing flashes in between.
     document.querySelectorAll(`[${HIDDEN}]`).forEach((el) => el.removeAttribute(HIDDEN));
