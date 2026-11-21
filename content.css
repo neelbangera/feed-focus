@@ -16,6 +16,12 @@ html[data-if-hide-explore] a[href="/explore/"] {
   display: none !important;
 }
 
+/* "Suggested for you" sidebar, hidden by CSS so it never flashes on load. Matches
+   the column holding the "See All" link that doesn't also hold posts or stories. */
+html[data-if-hide-suggested][data-if-home] :is(main, [role="main"]) div:has(a[href^="/explore/people"]):not(:has(article, a[href^="/stories/"], [aria-label*="story" i])) {
+  display: none !important;
+}
+
 /* Story tray fallback (content.js does the precise version once the feed renders) */
 html[data-if-hide-stories][data-if-home] main [role="menu"]:has([aria-label*="story" i]),
 html[data-if-hide-stories][data-if-home] main ul:has(a[href^="/stories/"]) {

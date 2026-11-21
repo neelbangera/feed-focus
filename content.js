@@ -232,8 +232,7 @@
       resetMarks();
     }
 
-    const isHome = path === '/';
-    root.toggleAttribute('data-if-home', isHome);
+    const isHome = syncHome();
 
     const section = blockedSection();
     renderOverlay(section);
@@ -247,6 +246,13 @@
     applyFeed(main);
   }
 
+  // Set without waiting for run() so home-only CSS applies from the first paint.
+  function syncHome() {
+    const isHome = location.pathname === '/';
+    root.toggleAttribute('data-if-home', isHome);
+    return isHome;
+  }
+
   function schedule() {
     if (timer === null) timer = setTimeout(run, 100);
   }
@@ -258,6 +264,7 @@
     schedule();
   }
 
+  syncHome();
   chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === 'sync') chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
@@ -270,6 +277,7 @@
   setInterval(() => {
     if (location.href !== lastHref) {
       lastHref = location.href;
+      syncHome();
       schedule();
     }
   }, 400);
