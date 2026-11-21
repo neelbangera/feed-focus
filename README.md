@@ -1,6 +1,6 @@
 # Feed Focus
 
-A Chrome extension (Manifest V3) that hides the distracting parts of Instagram and Reddit. One extension, one menu, with separate settings for each site.
+A Chrome extension (Manifest V3) that hides the distracting parts of Instagram, Reddit and ESPN. One extension, one menu, with separate settings for each site.
 
 ## Install
 
@@ -16,8 +16,9 @@ A Chrome extension (Manifest V3) that hides the distracting parts of Instagram a
 | `popup/` | The menu, with an Instagram tab and a Reddit tab |
 | `instagram/` | Instagram content script, styles and default settings |
 | `reddit/` | Reddit content script, styles and default settings |
+| `espn/` | ESPN content script, styles and default settings |
 
-Each site's settings are stored under their own key (`instagram`, `reddit`), so they never collide.
+Each site's settings are stored under their own key (`instagram`, `reddit`, `espn`), so they never collide.
 
 ## Instagram options
 
@@ -56,6 +57,15 @@ To save data, `instagram/network.js` runs inside Instagram's page and holds back
 "Block everything" doesn't touch the community feed and left sidebar options, since those are layout choices rather than distractions.
 
 Once a feed reaches the post limit, the extension hides everything after the last allowed post, including the hidden "load more" elements, and stops scrolling there. On old.reddit.com only ad hiding and the Popular/All block apply, since old Reddit already uses pages instead of infinite scroll.
+
+## ESPN options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| On for ESPN | on | Pauses everything on ESPN |
+| Hide sections | College Football Videos | Section titles to hide, one per line. Matching ignores case and extra spaces, and ESPN's top menu is never touched |
+
+Each title is matched against the page's headings, and the extension hides the block around it, stopping before it reaches the next titled section. It runs the moment new content arrives, so hidden sections don't flash in.
 
 ## Notes
 

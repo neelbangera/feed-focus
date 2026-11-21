@@ -1,6 +1,7 @@
 const SITES = {
   instagram: { name: 'Instagram', defaults: IF_DEFAULTS, load: ifLoad, host: /(^|\.)instagram\.com$/ },
   reddit: { name: 'Reddit', defaults: RF_DEFAULTS, load: rfLoad, host: /(^|\.)reddit\.com$/ },
+  espn: { name: 'ESPN', defaults: EF_DEFAULTS, load: efLoad, host: /(^|\.)espn\.com$/ },
 };
 const TAB_KEY = 'feedFocusTab';
 
@@ -18,6 +19,10 @@ function render(site) {
     input.checked = locked || Boolean(s[input.dataset.key]);
     input.disabled = locked;
     input.closest('.row')?.classList.toggle('locked', locked);
+  }
+  for (const field of panel.querySelectorAll('textarea[data-key]')) {
+    // Don't overwrite what's being typed.
+    if (document.activeElement !== field) field.value = s[field.dataset.key];
   }
   const limit = panel.querySelector('select[data-key="feedLimit"]');
   if (limit) {
@@ -60,6 +65,14 @@ for (const panel of document.querySelectorAll('.panel')) {
   panel.querySelector('select[data-key]')?.addEventListener('change', (event) => {
     save(site, event.target.dataset.key, Number(event.target.value));
   });
+  // Save typed lists shortly after typing stops.
+  for (const field of panel.querySelectorAll('textarea[data-key]')) {
+    let timer;
+    field.addEventListener('input', () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => save(site, field.dataset.key, field.value), 400);
+    });
+  }
 }
 
 const tabs = [...document.querySelectorAll('[role="tab"]')];

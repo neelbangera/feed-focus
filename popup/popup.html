@@ -16,6 +16,7 @@
   <div class="tabs" role="tablist">
     <button type="button" role="tab" id="tab-instagram" data-tab="instagram" aria-controls="panel-instagram">Instagram</button>
     <button type="button" role="tab" id="tab-reddit" data-tab="reddit" aria-controls="panel-reddit">Reddit</button>
+    <button type="button" role="tab" id="tab-espn" data-tab="espn" aria-controls="panel-espn">ESPN</button>
   </div>
 
   <!-- Instagram -->
@@ -217,10 +218,29 @@
     </div>
   </section>
 
+  <!-- ESPN -->
+  <section class="panel" id="panel-espn" data-site="espn" role="tabpanel" aria-labelledby="tab-espn" hidden>
+    <label class="row row-site">
+      <span class="text">
+        <span class="label">On for ESPN</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="enabled"><span class="track"></span></span>
+    </label>
+
+    <div class="options">
+      <h2>Hide sections</h2>
+      <label class="field">
+        <span class="hint">Section titles to hide, one per line, exactly as they appear on ESPN.</span>
+        <textarea data-key="hideSections" rows="4" spellcheck="false" placeholder="College Football Videos"></textarea>
+      </label>
+    </div>
+  </section>
+
   <p class="footer" id="status">Changes apply instantly.</p>
 
   <script src="../instagram/settings.js"></script>
   <script src="../reddit/settings.js"></script>
+  <script src="../espn/settings.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

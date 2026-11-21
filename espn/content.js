@@ -1,0 +1,78 @@
+(() => {
+  'use strict';
+
+  // Hides ESPN page sections (like "College Football Videos") by their title, so any
+  // section can be added from the menu without code changes.
+
+  const HIDDEN = 'data-ef-hidden';
+  const LOWER = 'translate(normalize-space(), "ABCDEFGHIJKLMNOPQRSTUVWXYZ", "abcdefghijklmnopqrstuvwxyz")';
+  const HEADINGS = 'h1, h2, h3, h4, [role="heading"]';
+  const STOP = 'body, main, [role="main"], #main-container, nav';
+  const MAX_CLIMB = 6;
+
+  let expr = null;
+
+  function quote(text) {
+    // XPath 1.0 has no escapes; concat() handles titles containing double quotes.
+    return text.includes('"') ? `concat("${text.split('"').join('", \'"\', "')}")` : `"${text}"`;
+  }
+
+  // A section's own title is a heading that isn't a story or video link inside it.
+  function isTitleHeading(el) {
+    return Boolean(el?.matches(HEADINGS) && !el.closest('a'));
+  }
+
+  function titleCount(node) {
+    return [...node.querySelectorAll(HEADINGS)].filter(isTitleHeading).length;
+  }
+
+  // The section a title belongs to: its <section>/<aside> if that holds only this one
+  // titled block, otherwise the largest ancestor (a few levels up) with no other title.
+  function sectionOf(title) {
+    // A title that isn't a heading (or is a link) isn't in titleCount, so count it here.
+    const own = isTitleHeading(title.closest(HEADINGS)) ? 0 : 1;
+    const box = title.closest('section, aside');
+    if (box && !box.matches(STOP) && titleCount(box) + own <= 1) return box;
+    let n = title;
+    for (let depth = 0; depth < MAX_CLIMB; depth++) {
+      const parent = n.parentElement;
+      if (!parent || parent.matches(STOP) || titleCount(parent) + own > 1) break;
+      n = parent;
+    }
+    return n;
+  }
+
+  // ESPN's top menu lists sections by name too; leave it alone. A <header> inside a
+  // section is that section's title bar, so only site-level headers count.
+  function inSiteMenu(el) {
+    if (el.closest('nav')) return true;
+    const header = el.closest('header');
+    return Boolean(header && !header.parentElement?.closest('main, section, article, aside'));
+  }
+
+  function run() {
+    if (!expr || !document.body) return;
+    const result = document.evaluate(expr, document.body, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+    for (let i = 0; i < result.snapshotLength; i++) {
+      const title = result.snapshotItem(i);
+      if (title.closest(`[${HIDDEN}]`) || inSiteMenu(title)) continue;
+      sectionOf(title).setAttribute(HIDDEN, '');
+    }
+  }
+
+  function applySettings(settings) {
+    const titles = efTitles(settings);
+    expr = titles.length ? `//*[text()[${titles.map((t) => `${LOWER}=${quote(t)}`).join(' or ')}]]` : null;
+    // Unhide and re-hide in the same task, so nothing flashes in between.
+    document.querySelectorAll(`[${HIDDEN}]`).forEach((el) => el.removeAttribute(HIDDEN));
+    run();
+  }
+
+  efLoad().then(applySettings);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync' && changes.espn) efLoad().then(applySettings);
+  });
+
+  // Run as soon as new content lands (no delay), so sections are hidden before they paint.
+  new MutationObserver(run).observe(document.documentElement, { childList: true, subtree: true });
+})();

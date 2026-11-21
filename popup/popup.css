@@ -70,7 +70,8 @@ h2 {
 /* Site tabs */
 .tabs {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
   gap: 4px;
   margin-bottom: 12px;
   padding: 3px;
@@ -156,6 +157,30 @@ h2 {
 .options.paused {
   opacity: 0.4;
   pointer-events: none;
+}
+
+/* Free-text list (ESPN section titles) */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 4px;
+}
+
+.field textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.field textarea:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }
 
 /* Post limit picker under "Stop infinite scroll" */
