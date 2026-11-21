@@ -3,7 +3,10 @@
   "name": "Feed Focus",
   "version": "1.0.0",
   "description": "Hide the distracting parts of Instagram and Reddit: endless feeds, Reels, Popular, recommendations and ads.",
-  "permissions": ["storage", "activeTab"],
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
   "action": {
     "default_title": "Feed Focus",
     "default_popup": "popup/popup.html",
@@ -22,15 +25,43 @@
   },
   "content_scripts": [
     {
-      "matches": ["https://www.instagram.com/*", "https://instagram.com/*"],
-      "js": ["instagram/settings.js", "instagram/content.js"],
-      "css": ["instagram/content.css"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "instagram/settings.js",
+        "instagram/content.js"
+      ],
+      "css": [
+        "instagram/content.css"
+      ],
       "run_at": "document_start"
     },
     {
-      "matches": ["https://www.reddit.com/*", "https://reddit.com/*", "https://old.reddit.com/*"],
-      "js": ["reddit/settings.js", "reddit/content.js"],
-      "css": ["reddit/content.css"],
+      "matches": [
+        "https://www.instagram.com/*",
+        "https://instagram.com/*"
+      ],
+      "js": [
+        "instagram/network.js"
+      ],
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.reddit.com/*",
+        "https://reddit.com/*",
+        "https://old.reddit.com/*"
+      ],
+      "js": [
+        "reddit/settings.js",
+        "reddit/content.js"
+      ],
+      "css": [
+        "reddit/content.css"
+      ],
       "run_at": "document_start"
     }
   ]

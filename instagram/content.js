@@ -51,6 +51,7 @@
   }
 
   function resetMarks() {
+    root.removeAttribute('data-if-feed-ended');
     feedEnd = null;
     banner = null;
     sidebarBox = null;
@@ -165,7 +166,11 @@
       overlay.append(card);
     }
     overlay.querySelector('.if-title').textContent = `${section} is blocked`;
-    if (!overlay.isConnected) root.appendChild(overlay);
+    if (!overlay.isConnected) {
+      root.appendChild(overlay);
+      // Stop downloading the page behind the block screen; network.js holds anything later.
+      window.stop();
+    }
     silenceVideos();
   }
 
@@ -202,6 +207,8 @@
     const feed = feedRoot(main, articles);
 
     if (on.hideFeed) {
+      // Tells network.js to stop fetching feed pages nobody will see.
+      root.setAttribute('data-if-feed-ended', '');
       if (feed) {
         feed.setAttribute('data-if-feed-hidden', '');
         hideFollowing(feed, main, 'feed');
@@ -221,6 +228,7 @@
         // Keep Instagram's own "You're all caught up" box, drop everything after it.
         feedEnd = sectionOf(banner, main);
         hideFollowing(feedEnd, main, 'end');
+        root.setAttribute('data-if-feed-ended', '');
         return;
       }
       const streakStart = firstOfSuggestedStreak(articles);
@@ -228,6 +236,7 @@
         const item = sectionOf(streakStart, main);
         hide(item, 'end');
         hideFollowing(item, main, 'end');
+        root.setAttribute('data-if-feed-ended', '');
         if (feed) {
           feed.setAttribute('data-if-ended', '');
           feedEnd = feed;

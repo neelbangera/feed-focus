@@ -35,6 +35,8 @@ Each site's settings are stored under their own key (`instagram`, `reddit`), so 
 
 Instagram puts a "You're all caught up" box between posts from people you follow and its endless suggested posts. The extension keeps that box, hides everything after it, and stops scrolling at its bottom edge. If the box is missing, three suggested posts in a row count as the end.
 
+To save data, `instagram/network.js` runs inside Instagram's page and holds back requests that would only fetch hidden content: more feed pages once the feed has ended (or while it's hidden), and everything on a blocked Reels or Explore page, which also stops loading as soon as the block screen appears. Held requests never complete, so Instagram waits instead of retrying.
+
 ## Reddit options
 
 | Option | Default | What it does |
