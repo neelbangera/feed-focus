@@ -10,6 +10,7 @@
     hideRecommended: 'data-rf-hide-recommended',
     hideAds: 'data-rf-hide-ads',
     hidePopular: 'data-rf-hide-popular',
+    hideRecentPosts: 'data-rf-hide-recent-posts',
     hideCommunityFeeds: 'data-rf-hide-community-feeds',
     hideLeftSidebar: 'data-rf-hide-left-sidebar',
     hideLeftRecent: 'data-rf-hide-left-recent',
@@ -118,9 +119,12 @@
 
   function isRecommended(post) {
     if (recommendedCache.has(post)) return recommendedCache.get(post);
+    const source = post.getAttribute('recommendation-source');
     const result = Boolean(
-      // Home feed posts from communities you haven't joined carry a Join button.
-      post.querySelector('shreddit-join-button:not([subscribed]), shreddit-join-button[subscribed="false"]') ||
+      // Reddit tags each post with why it's in your feed; "subscribed_..." means a community you joined.
+      (source && !source.startsWith('subscribed')) ||
+        // Home feed posts from communities you haven't joined carry a Join button.
+        post.querySelector('shreddit-join-button:not([subscribed]), shreddit-join-button[subscribed="false"]') ||
         xFirst(RECOMMENDED_IN_POST, post) ||
         (post.shadowRoot && RECOMMENDED_LABEL.test(post.shadowRoot.textContent)),
     );

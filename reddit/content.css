@@ -11,7 +11,8 @@ html[data-rf-hide-ads] :is(
   shreddit-sidebar-ad,
   shreddit-dynamic-ad-link,
   shreddit-post[promoted],
-  article:has(> shreddit-ad-post),
+  shreddit-ad-post + hr,
+  #right-rail-experience-root,
   .promotedlink,
   #ad_main,
   .ad-container
@@ -31,6 +32,19 @@ html[data-rf-hide-popular] :is(
   a[href$="reddit.com/r/all/"]
 ),
 html[data-rf-hide-popular] :is(li, faceplate-tracker):has(> :is(a[href^="/r/popular/"], a[href^="/r/all/"], a[href^="/explore/"])) {
+  display: none !important;
+}
+
+/* Recommended posts in the home feed. Reddit tags every post with why it's there:
+   "subscribed_..." (or no tag) for communities you've joined, anything else is a pick
+   for you. Hidden with their divider line, by CSS so they never flash in. */
+html[data-rf-hide-recommended][data-rf-home] article:has(> shreddit-post[recommendation-source]:not([recommendation-source^="subscribed"])),
+html[data-rf-hide-recommended][data-rf-home] article:has(> shreddit-post[recommendation-source]:not([recommendation-source^="subscribed"])) + hr {
+  display: none !important;
+}
+
+/* "Recent Posts" box in the right sidebar */
+html[data-rf-hide-recent-posts] recent-posts {
   display: none !important;
 }
 
