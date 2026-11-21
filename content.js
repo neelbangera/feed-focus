@@ -17,7 +17,9 @@
   // links, ARIA labels and visible (English) text instead.
   const SUGGESTED_LABEL =
     'text()[normalize-space()="Suggested for you" or normalize-space()="Sponsored" or normalize-space()="Suggested posts"]';
-  const SUGGESTED_IN_ARTICLE = `.//*[${SUGGESTED_LABEL}]`;
+  // Posts from accounts you don't follow show a "Follow" button next to the name.
+  const FOLLOW_BUTTON = '(self::button or @role="button") and normalize-space()="Follow"';
+  const SUGGESTED_IN_ARTICLE = `.//*[${SUGGESTED_LABEL} or (${FOLLOW_BUTTON})]`;
   const SIDEBAR_SUGGESTIONS = `.//*[text()[normalize-space()="Suggested for you"]][not(ancestor::article)]`;
   const END_OF_FOLLOWING =
     './/*[text()[contains(., "all caught up") or contains(., "completely caught up") or normalize-space()="Suggested Posts" or normalize-space()="Suggested posts"]][not(ancestor::article)]';
