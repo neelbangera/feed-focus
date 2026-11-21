@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Insta Focus</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <img src="../icons/icon32.png" alt="" width="24" height="24">
+      <h1>Insta Focus</h1>
+    </div>
+    <label class="switch" title="Turn Insta Focus on or off">
+      <input type="checkbox" data-key="enabled">
+      <span class="track"></span>
+    </label>
+  </header>
+
+  <main id="options">
+    <label class="row row-hero">
+      <span class="text">
+        <span class="label">Block everything</span>
+        <span class="hint">Feed, stories, Reels, Explore and suggestions. Messages, search and profiles still work.</span>
+      </span>
+      <span class="switch">
+        <input type="checkbox" data-key="blockAll">
+        <span class="track"></span>
+      </span>
+    </label>
+
+    <h2>Home feed</h2>
+    <div class="group">
+      <label class="row">
+        <span class="text">
+          <span class="label">End feed after people you follow</span>
+          <span class="hint">No infinite scroll. The feed stops at "You're all caught up".</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="endFeed" data-sub><span class="track"></span></span>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="label">Hide feed entirely</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="hideFeed" data-sub><span class="track"></span></span>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="label">Hide stories</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="hideStories" data-sub><span class="track"></span></span>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="label">Hide suggestions &amp; ads</span>
+          <span class="hint">Suggested posts, sponsored posts and suggested accounts.</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="hideSuggested" data-sub><span class="track"></span></span>
+      </label>
+    </div>
+
+    <h2>Everywhere</h2>
+    <div class="group">
+      <label class="row">
+        <span class="text">
+          <span class="label">Block Reels</span>
+          <span class="hint">Hides the Reels tab and blocks reel pages.</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="hideReels" data-sub><span class="track"></span></span>
+      </label>
+      <label class="row">
+        <span class="text">
+          <span class="label">Block Explore</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="hideExplore" data-sub><span class="track"></span></span>
+      </label>
+    </div>
+  </main>
+
+  <p class="footer" id="status">Changes apply instantly.</p>
+
+  <script src="../settings.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

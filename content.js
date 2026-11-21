@@ -1,0 +1,275 @@
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const HIDDEN = 'data-if-hidden';
+  const MARKS = [HIDDEN, 'data-if-feed-hidden', 'data-if-ended'];
+  const ROOT_ATTRS = {
+    hideFeed: 'data-if-hide-feed',
+    endFeed: 'data-if-end-feed',
+    hideStories: 'data-if-hide-stories',
+    hideSuggested: 'data-if-hide-suggested',
+    hideReels: 'data-if-hide-reels',
+    hideExplore: 'data-if-hide-explore',
+  };
+
+  // Instagram class names are obfuscated and change constantly, so we match on
+  // links, ARIA labels and visible (English) text instead.
+  const SUGGESTED_LABEL =
+    'text()[normalize-space()="Suggested for you" or normalize-space()="Sponsored" or normalize-space()="Suggested posts"]';
+  const SUGGESTED_IN_ARTICLE = `.//*[${SUGGESTED_LABEL}]`;
+  const SIDEBAR_SUGGESTIONS = `.//*[text()[normalize-space()="Suggested for you"]][not(ancestor::article)]`;
+  const END_OF_FOLLOWING =
+    './/*[text()[contains(., "all caught up") or contains(., "completely caught up") or normalize-space()="Suggested Posts" or normalize-space()="Suggested posts"]][not(ancestor::article)]';
+  // When Instagram skips the "caught up" banner, this many suggested posts in a row ends the feed.
+  const SUGGESTED_STREAK_END = 3;
+
+  let on = {};
+  let lastBase = null;
+  let timer = null;
+  let overlay = null;
+  const suggestedCache = new WeakMap();
+
+  // ---------- helpers ----------
+
+  function xFirst(expr, context) {
+    return document.evaluate(expr, context, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
+  }
+
+  function hide(el, why) {
+    if (el && !el.hasAttribute(HIDDEN)) el.setAttribute(HIDDEN, why);
+  }
+
+  function resetMarks() {
+    for (const attr of MARKS) {
+      document.querySelectorAll(`[${attr}]`).forEach((el) => el.removeAttribute(attr));
+    }
+  }
+
+  function lowestCommonAncestor(nodes) {
+    let node = nodes[0];
+    while (node && !nodes.every((n) => node.contains(n))) node = node.parentElement;
+    return node;
+  }
+
+  // Climb from `node` to the largest ancestor that still doesn't contain a post,
+  // i.e. the whole "section" the node belongs to (story tray, sidebar, feed item).
+  function sectionOf(node, main) {
+    let n = node;
+    while (n.parentElement && n.parentElement !== main && !n.parentElement.querySelector('article')) {
+      n = n.parentElement;
+    }
+    return n;
+  }
+
+  // The element whose children are the individual feed posts.
+  function feedRoot(main, articles) {
+    if (articles.length === 0) return null;
+    if (articles.length > 1) return lowestCommonAncestor(articles);
+    let n = articles[0];
+    while (n.parentElement && n.parentElement !== main && n.parentElement.childElementCount === 1) {
+      n = n.parentElement;
+    }
+    return n.parentElement;
+  }
+
+  // Hide everything after `node` in document order, up to `stop`. This also
+  // hides the invisible "load more" sentinel, which is what stops infinite scroll.
+  function hideFollowing(node, stop, why) {
+    for (let n = node; n && n !== stop; n = n.parentElement) {
+      for (let s = n.nextElementSibling; s; s = s.nextElementSibling) {
+        if (s.hasAttribute(HIDDEN) || s.id === 'if-overlay') continue;
+        // Leave the right-hand sidebar alone unless suggestions are blocked too.
+        if (!on.hideSuggested && s.querySelector('a[href^="/explore/people"]')) continue;
+        hide(s, why);
+      }
+    }
+  }
+
+  function isSuggested(article) {
+    if (suggestedCache.has(article)) return suggestedCache.get(article);
+    const result = Boolean(xFirst(SUGGESTED_IN_ARTICLE, article));
+    // Only cache once the post header has rendered.
+    if (result || article.querySelector('header, a[href^="/"]')) suggestedCache.set(article, result);
+    return result;
+  }
+
+  function firstOfSuggestedStreak(articles) {
+    let streak = 0;
+    let first = null;
+    for (const article of articles) {
+      if (isSuggested(article)) {
+        if (streak === 0) first = article;
+        if (++streak >= SUGGESTED_STREAK_END) return first;
+      } else {
+        streak = 0;
+      }
+    }
+    return null;
+  }
+
+  // ---------- page blocking ----------
+
+  function blockedSection() {
+    const path = location.pathname;
+    if (on.hideReels && /^\/reels?(\/|$)/.test(path)) return 'Reels';
+    if (on.hideExplore && /^\/explore(\/|$)/.test(path)) return 'Explore';
+    return null;
+  }
+
+  function silenceVideos() {
+    document.querySelectorAll('video').forEach((video) => {
+      video.muted = true;
+      if (!video.paused) video.pause();
+    });
+  }
+
+  function renderOverlay(section) {
+    root.toggleAttribute('data-if-blocked', Boolean(section));
+    if (!section) {
+      overlay?.remove();
+      overlay = null;
+      return;
+    }
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'if-overlay';
+      const card = document.createElement('div');
+      card.className = 'if-card';
+      const title = document.createElement('h1');
+      title.className = 'if-title';
+      const text = document.createElement('p');
+      text.className = 'if-text';
+      text.textContent = 'Insta Focus is keeping this out of your way. You can change this from the extension menu.';
+      const button = document.createElement('button');
+      button.className = 'if-button';
+      button.type = 'button';
+      button.textContent = 'Back to home';
+      button.addEventListener('click', () => location.assign('/'));
+      card.append(title, text, button);
+      overlay.append(card);
+    }
+    overlay.querySelector('.if-title').textContent = `${section} is blocked`;
+    if (!overlay.isConnected) root.appendChild(overlay);
+    silenceVideos();
+  }
+
+  // ---------- home page ----------
+
+  function applyStories(main) {
+    const items = [...main.querySelectorAll('a[href^="/stories/"], [aria-label*="story" i]')].filter(
+      (el) => !el.closest('article'),
+    );
+    if (items.length === 0) return;
+    const tray = lowestCommonAncestor(items);
+    // Before posts exist we can't tell where the tray ends, so only hide the tray itself.
+    hide(main.querySelector('article') ? sectionOf(tray, main) : tray, 'stories');
+  }
+
+  function applySidebarSuggestions(main) {
+    if (!main.querySelector('article')) return;
+    const label = xFirst(SIDEBAR_SUGGESTIONS, main);
+    if (label) hide(sectionOf(label, main), 'suggested');
+  }
+
+  function applyFeed(main) {
+    const articles = [...main.querySelectorAll('article')];
+    const feed = feedRoot(main, articles);
+
+    if (on.hideFeed) {
+      if (feed) {
+        feed.setAttribute('data-if-feed-hidden', '');
+        hideFollowing(feed, main, 'feed');
+      }
+      return;
+    }
+
+    if (on.hideSuggested) {
+      for (const article of articles) {
+        if (isSuggested(article)) hide(sectionOf(article, main), 'suggested');
+      }
+    }
+
+    if (on.endFeed) {
+      const banner = xFirst(END_OF_FOLLOWING, main);
+      if (banner) {
+        // Keep Instagram's own "You're all caught up" box, drop everything after it.
+        hideFollowing(sectionOf(banner, main), main, 'end');
+        return;
+      }
+      const streakStart = firstOfSuggestedStreak(articles);
+      if (streakStart) {
+        const item = sectionOf(streakStart, main);
+        hide(item, 'end');
+        hideFollowing(item, main, 'end');
+        feed?.setAttribute('data-if-ended', '');
+      }
+    }
+  }
+
+  // ---------- main loop ----------
+
+  function run() {
+    timer = null;
+    const path = location.pathname;
+
+    // Post modals (/p/...) open on top of the current page, so they keep its marks.
+    const base = /^\/p\//.test(path) ? lastBase : path;
+    if (base !== lastBase) {
+      lastBase = base;
+      resetMarks();
+    }
+
+    const isHome = path === '/';
+    root.toggleAttribute('data-if-home', isHome);
+
+    const section = blockedSection();
+    renderOverlay(section);
+    if (section || !isHome) return;
+
+    const main = document.querySelector('main');
+    if (!main) return;
+    if (on.hideStories) applyStories(main);
+    if (on.hideSuggested) applySidebarSuggestions(main);
+    applyFeed(main);
+  }
+
+  function schedule() {
+    if (timer === null) timer = setTimeout(run, 100);
+  }
+
+  function applySettings(settings) {
+    on = ifEffective(settings);
+    for (const [flag, attr] of Object.entries(ROOT_ATTRS)) root.toggleAttribute(attr, on[flag]);
+    resetMarks();
+    schedule();
+  }
+
+  chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'sync') chrome.storage.sync.get(IF_DEFAULTS).then(applySettings);
+  });
+
+  new MutationObserver(schedule).observe(root, { childList: true, subtree: true });
+
+  // Instagram is a single-page app; catch route changes that don't touch the DOM much.
+  let lastHref = location.href;
+  setInterval(() => {
+    if (location.href !== lastHref) {
+      lastHref = location.href;
+      schedule();
+    }
+  }, 400);
+
+  // Reels autoplay with sound; stop anything that starts on a blocked page.
+  document.addEventListener(
+    'play',
+    (event) => {
+      if (blockedSection() && event.target instanceof HTMLVideoElement) {
+        event.target.muted = true;
+        event.target.pause();
+      }
+    },
+    true,
+  );
+})();
