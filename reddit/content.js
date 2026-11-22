@@ -360,12 +360,13 @@
   // Hiding the extra posts leaves an empty page below; stopping the scroll keeps the
   // end of the feed on screen and keeps Reddit from fetching more.
 
-  // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it).
+  // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it,
+  // -Infinity means there's no end on this page).
   // An end that isn't on screen (display: none, or part of a page kept in the background)
   // measures as 0 and would block scrolling everywhere, so it never counts.
   function overscroll() {
-    if (!on.endFeed || !feedEnd?.isConnected || isHidden(feedEnd)) return 0;
-    if (feedEnd.getClientRects().length === 0) return 0;
+    if (!on.endFeed || !feedEnd?.isConnected || isHidden(feedEnd)) return -Infinity;
+    if (feedEnd.getClientRects().length === 0) return -Infinity;
     return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
   }
 

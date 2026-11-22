@@ -20,6 +20,9 @@
   // Posts from accounts you don't follow show a "Follow" button next to the name.
   const FOLLOW_BUTTON = '(self::button or @role="button") and normalize-space()="Follow"';
   const SUGGESTED_IN_ARTICLE = `.//*[${SUGGESTED_LABEL} or (${FOLLOW_BUTTON})]`;
+  // The Reels button in the side or bottom bar, found by its label, since its link
+  // changes. Reel posts in the feed are inside an <article> and stay clickable.
+  const REELS_NAV = '//a[not(ancestor::article)][.//text()[normalize-space()="Reels"] or .//*[@aria-label="Reels"]]';
   const SIDEBAR_SUGGESTIONS = `.//*[text()[normalize-space()="Suggested for you"]][not(ancestor::article)]`;
   const END_OF_FOLLOWING =
     './/*[text()[contains(., "all caught up") or contains(., "completely caught up") or normalize-space()="Suggested Posts" or normalize-space()="Suggested posts"]][not(ancestor::article)]';
@@ -261,6 +264,7 @@
     const isHome = syncHome();
 
     if (on.noAutoplay) holdVideos();
+    if (on.hideReels) hideReelsNav();
 
     const section = blockedSection();
     renderOverlay(section);
@@ -274,10 +278,17 @@
     applyFeed(main);
   }
 
+  function hideReelsNav() {
+    const result = document.evaluate(REELS_NAV, document, null, XPathResult.ORDERED_NODE_SNAPSHOT_TYPE, null);
+    for (let i = 0; i < result.snapshotLength; i++) hide(result.snapshotItem(i), 'reels');
+  }
+
   // Set without waiting for run() so home-only CSS applies from the first paint.
   function syncHome() {
     const isHome = location.pathname === '/';
     root.toggleAttribute('data-if-home', isHome);
+    // A single reel (/reel/<id>/): it plays, but scrolling on to more reels is locked.
+    root.toggleAttribute('data-if-reel', Boolean(on.hideReels) && /^\/reel\//.test(location.pathname));
     return isHome;
   }
 
@@ -316,12 +327,13 @@
   // Instagram's feed is virtualized and loads more based on scroll position, so
   // hiding the posts after the end isn't enough: the scroll itself has to stop.
 
-  // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it).
+  // How many pixels the user has scrolled past the end of the feed (<= 0 means not past it,
+  // -Infinity means there's no end on this page).
   // An end that isn't on screen (display: none, or part of a page kept in the background)
   // measures as 0 and would block scrolling everywhere, so it never counts.
   function overscroll() {
-    if (!on.endFeed || on.hideFeed || !feedEnd?.isConnected || location.pathname !== '/') return 0;
-    if (feedEnd.getClientRects().length === 0) return 0;
+    if (!on.endFeed || on.hideFeed || !feedEnd?.isConnected || location.pathname !== '/') return -Infinity;
+    if (feedEnd.getClientRects().length === 0) return -Infinity;
     return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
   }
 
@@ -384,6 +396,34 @@
     },
     true,
   );
+
+  // ---------- no scrolling on a single reel ----------
+  // Instagram lets you scroll from a reel a friend sent straight into endless reels.
+  // On a reel page, scrolling only works inside boxes without a video (the comments).
+
+  function inCommentsScroller(target) {
+    for (let n = target instanceof Element ? target : null; n && n !== document.body; n = n.parentElement) {
+      if (n.querySelector('video')) return false;
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+    }
+    return false;
+  }
+
+  function lockReelScroll(event) {
+    if (!root.hasAttribute('data-if-reel') || inCommentsScroller(event.target)) return;
+    if (event.type === 'keydown') {
+      const keys = ['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'End', 'Home', ' ', 'Spacebar'];
+      if (!keys.includes(event.key) || event.target.isContentEditable) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
+    }
+    // Instagram moves to the next reel from its own handlers too, so keep them from seeing it.
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  for (const type of ['wheel', 'touchmove', 'keydown']) {
+    window.addEventListener(type, lockReelScroll, { capture: true, passive: false });
+  }
 
   // ---------- videos ----------
   // Reels autoplay with sound, so anything that starts on a blocked page is stopped.
