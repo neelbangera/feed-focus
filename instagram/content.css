@@ -13,7 +13,7 @@ html[data-if-hide-reels] a[href="/reels"]:not(main a, [role="main"] a, article a
 html[data-if-hide-reels] a[href*="instagram.com/reels/"]:not(main a, [role="main"] a, article a),
 html[data-if-hide-reels] a[href$="/reels/"]:not(article a),
 html[data-if-hide-reels] a:has(svg[aria-label="Reels" i]):not(article a),
-html[data-if-hide-explore] a[href="/explore/"] {
+html[data-if-hide-explore] a[href="/explore/"]:not(:has(svg[aria-label="Search" i])) {
   display: none !important;
 }
 

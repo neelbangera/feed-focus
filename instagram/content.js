@@ -132,7 +132,8 @@
     const path = location.pathname;
     // Only the Reels feed. Single reels (/reel/<id>/) that friends send stay viewable.
     if (on.hideReels && /^\/reels(\/|$)/.test(path)) return 'Reels';
-    if (on.hideExplore && /^\/explore(\/|$)/.test(path)) return 'Explore';
+    // The search page lives under /explore/ too, and stays open.
+    if (on.hideExplore && /^\/explore(\/|$)/.test(path) && !/^\/explore\/search(\/|$)/.test(path)) return 'Explore';
     return null;
   }
 
@@ -412,6 +413,22 @@
       if (/^(INPUT|TEXTAREA|SELECT)$/.test(event.target.tagName)) return;
       const target = event.target === document.body ? feedMain : event.target;
       if (atEnd(target)) event.preventDefault();
+    },
+    true,
+  );
+
+  // ---------- search ----------
+  // In narrower windows Instagram's Search button is a link to Explore. Send it to the
+  // plain search page instead, so search still works while Explore is blocked.
+  window.addEventListener(
+    'click',
+    (event) => {
+      if (!on.hideExplore || !(event.target instanceof Element)) return;
+      const link = event.target.closest('a[href="/explore/"]');
+      if (!link?.querySelector('svg[aria-label="Search" i]')) return;
+      event.preventDefault();
+      event.stopPropagation();
+      location.assign('/explore/search/');
     },
     true,
   );
