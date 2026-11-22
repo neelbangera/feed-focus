@@ -369,21 +369,44 @@
     return window.innerHeight - END_PADDING - feedEnd.getBoundingClientRect().bottom;
   }
 
+  // Where each scroller was at its last scroll event. A correction only ever undoes the
+  // latest downward movement, so a wrong measurement can't trap the page.
+  const lastTop = new WeakMap();
+
   window.addEventListener(
     'scroll',
     (event) => {
-      const over = overscroll();
-      if (over <= 0) return;
       const scroller = event.target === document ? document.scrollingElement : event.target;
-      if (!(scroller instanceof Element) || !scroller.contains(feedEnd)) return;
-      scroller.scrollTop -= Math.min(over, scroller.scrollTop);
+      if (!(scroller instanceof Element)) return;
+      const top = scroller.scrollTop;
+      const moved = top - (lastTop.get(scroller) ?? top);
+      lastTop.set(scroller, top);
+      if (moved <= 0 || !scroller.contains(feedEnd)) return;
+      const over = overscroll();
+      // If the end was already off the top of the screen before this scroll, the page
+      // changed under us (not the user scrolling past it), so leave it alone.
+      if (over <= 0 || over - moved > window.innerHeight - END_PADDING) return;
+      scroller.scrollTop = top - Math.min(over, moved);
+      lastTop.set(scroller, scroller.scrollTop);
     },
     true,
   );
 
+  // Whether a scrollable box inside the page (a popup, a comment list) would take this
+  // scroll instead of the feed.
+  function inInnerScroller(target) {
+    for (let n = target; n instanceof Element && !n.contains(feedEnd); n = n.parentElement) {
+      if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
+    }
+    return false;
+  }
+
   // Block wheel and key scrolling past the end up front so the page doesn't bounce back.
+  // Only while the end is actually on screen.
   function atEnd(target) {
-    return overscroll() > -1 && target instanceof Node && feedMain?.contains(target);
+    if (!(target instanceof Node) || !feedMain?.contains(target)) return false;
+    const over = overscroll();
+    return over > -1 && over < window.innerHeight - END_PADDING && !inInnerScroller(target);
   }
 
   window.addEventListener(
