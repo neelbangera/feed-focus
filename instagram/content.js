@@ -311,7 +311,26 @@
     if (area === 'sync' && changes.instagram) ifLoad().then(applySettings);
   });
 
-  new MutationObserver(schedule).observe(root, { childList: true, subtree: true });
+  // Posts are checked the moment they're added or fill in (before the page paints), so
+  // suggested ones never flash in while scrolling. Everything else waits for the batched pass.
+  function touchesPost(record) {
+    if (record.target.closest?.('article')) return true;
+    for (const node of record.addedNodes) {
+      if (node.nodeType === Node.ELEMENT_NODE && (node.matches('article') || node.querySelector('article'))) return true;
+    }
+    return false;
+  }
+
+  new MutationObserver((records) => {
+    if (root.hasAttribute('data-if-home') && lastBase === '/' && records.some(touchesPost)) {
+      const main = feedMain?.isConnected ? feedMain : document.querySelector('main, [role="main"]');
+      if (main) {
+        feedMain = main;
+        applyFeed(main);
+      }
+    }
+    schedule();
+  }).observe(root, { childList: true, subtree: true });
 
   // Instagram is a single-page app; catch route changes that don't touch the DOM much.
   let lastHref = location.href;
