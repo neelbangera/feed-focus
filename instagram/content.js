@@ -447,11 +447,21 @@
   // ---------- videos ----------
   // Reels autoplay with sound, so anything that starts on a blocked page is stopped.
   // With "Don't autoplay videos", feed videos only play after you click them, so they
-  // don't download while you scroll past.
+  // don't download while you scroll past. Pages you open to watch something (a reel, a
+  // post, stories) play as normal.
 
-  let lastTap = { time: 0, target: null };
+  const ALLOWED = 'data-if-allowed';
+
+  function watchPage() {
+    return /^\/(reels?|p|stories|tv)\//.test(location.pathname);
+  }
+
+  // A click lets that video play from then on, however long it takes to load.
   window.addEventListener('pointerdown', (event) => {
-    lastTap = { time: performance.now(), target: event.target };
+    const post = event.target instanceof Element ? event.target.closest('article, [role="dialog"]') : null;
+    for (const video of document.querySelectorAll('video')) {
+      if (nearVideo(video, event.target) || post?.contains(video)) video.setAttribute(ALLOWED, '');
+    }
   }, true);
 
   // Whether `target` is part of the same post or player as `video`: climb from the video
@@ -466,10 +476,6 @@
     return false;
   }
 
-  function tappedFor(video) {
-    return performance.now() - lastTap.time < 1500 && nearVideo(video, lastTap.target);
-  }
-
   document.addEventListener(
     'play',
     (event) => {
@@ -478,7 +484,7 @@
       if (blockedSection()) {
         video.muted = true;
         video.pause();
-      } else if (on.noAutoplay && !tappedFor(video)) {
+      } else if (on.noAutoplay && !watchPage() && !video.hasAttribute(ALLOWED)) {
         video.pause();
         video.setAttribute('data-if-held', '');
       } else {
@@ -494,7 +500,7 @@
     'click',
     (event) => {
       if (!on.noAutoplay) return;
-      const held = [...document.querySelectorAll('video[data-if-held]')].find((v) => nearVideo(v, event.target));
+      const held = [...document.querySelectorAll(`video[data-if-held][${ALLOWED}]`)].find((v) => nearVideo(v, event.target) || v.closest('article, [role="dialog"]')?.contains(event.target));
       if (!held) return;
       setTimeout(() => {
         if (held.paused) held.play().catch(() => {});
@@ -505,6 +511,7 @@
 
   // Don't let new videos buffer before they're played.
   function holdVideos() {
+    if (watchPage()) return;
     document.querySelectorAll('video:not([data-if-preload])').forEach((video) => {
       video.setAttribute('data-if-preload', '');
       video.preload = 'none';
