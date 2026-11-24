@@ -130,8 +130,9 @@
 
   function blockedSection() {
     const path = location.pathname;
-    // Only the Reels feed. Single reels (/reel/<id>/) that friends send stay viewable.
-    if (on.hideReels && /^\/reels(\/|$)/.test(path)) return 'Reels';
+    // Only the Reels feed itself. A specific reel (/reel/<id>/ from a friend, or
+    // /reels/<id>/ from a post in your feed) stays viewable, with scrolling locked.
+    if (on.hideReels && /^\/reels\/?$/.test(path)) return 'Reels';
     // The search page lives under /explore/ too, and stays open.
     if (on.hideExplore && /^\/explore(\/|$)/.test(path) && !/^\/explore\/search(\/|$)/.test(path)) return 'Explore';
     return null;
@@ -288,8 +289,9 @@
   function syncHome() {
     const isHome = location.pathname === '/';
     root.toggleAttribute('data-if-home', isHome);
-    // A single reel (/reel/<id>/): it plays, but scrolling on to more reels is locked.
-    root.toggleAttribute('data-if-reel', Boolean(on.hideReels) && /^\/reel\//.test(location.pathname));
+    // A single reel (/reel/<id>/ or /reels/<id>/): it plays, but scrolling on to more
+    // reels is locked.
+    root.toggleAttribute('data-if-reel', Boolean(on.hideReels) && /^\/reels?\/[^/]+/.test(location.pathname));
     return isHome;
   }
 

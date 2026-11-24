@@ -30,7 +30,7 @@ Each site's settings are stored under their own key (`instagram`, `reddit`, `esp
 | Hide feed entirely | off | Replaces the home feed with a note |
 | Hide stories | off | Removes the story tray |
 | Hide suggestions & ads | on | Suggested and sponsored posts, and the "Suggested for you" sidebar |
-| Block Reels | on | Hides the Reels button and profile Reels tabs and blocks the `/reels/` feed. Single reels friends send you (`/reel/…`) and reels from people you follow still play, but you can't scroll from one into more reels (comments still scroll) |
+| Block Reels | on | Hides the Reels button and profile Reels tabs and blocks the Reels feed (`/reels/`). A specific reel still opens, whether a friend sent it (`/reel/…`) or it's in your feed (`/reels/<id>/`), but you can't scroll from one into more reels (comments still scroll) |
 | Block Explore | on | Hides the Explore link and blocks `/explore/`. Search keeps working: in narrow windows, where Instagram's Search button links to Explore, it opens the search page (`/explore/search/`) instead |
 | Don't autoplay videos | on | Feed videos only play (and download) when you click them. Reels, posts and stories you open play as normal. Not affected by "Block everything" |
 
