@@ -64,6 +64,7 @@ Once a feed reaches the post limit, the extension hides everything after the las
 | --- | --- | --- |
 | On for ESPN | on | Pauses everything on ESPN |
 | Hide sections | College Football Videos | Section titles to hide, one per line. Matching ignores case and extra spaces, and ESPN's top menu is never touched |
+| Don't autoplay | Latest Videos | Section titles whose videos stay visible but only play when you click them, one per line. This holds even after ESPN moves the video into its floating mini player, and when it tries to start the next clip on its own |
 
 Each title is matched against the page's headings, and the extension hides the block around it, stopping before it reaches the next titled section. It runs the moment new content arrives, so hidden sections don't flash in.
 
