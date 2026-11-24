@@ -325,6 +325,7 @@
   }
 
   new MutationObserver((records) => {
+    checkRoute();
     if (root.hasAttribute('data-if-home') && lastBase === '/' && records.some(touchesPost)) {
       const main = feedMain?.isConnected ? feedMain : document.querySelector('main, [role="main"]');
       if (main) {
@@ -337,13 +338,16 @@
 
   // Instagram is a single-page app; catch route changes that don't touch the DOM much.
   let lastHref = location.href;
-  setInterval(() => {
-    if (location.href !== lastHref) {
-      lastHref = location.href;
-      syncHome();
-      schedule();
-    }
-  }, 400);
+  let lastHistory = history.length;
+  function checkRoute() {
+    if (location.href === lastHref) return;
+    if (undoReelJump()) return;
+    lastHref = location.href;
+    lastHistory = history.length;
+    syncHome();
+    schedule();
+  }
+  setInterval(checkRoute, 400);
 
   // ---------- stop scrolling at the end of the feed ----------
   // Instagram's feed is virtualized and loads more based on scroll position, so
@@ -445,6 +449,34 @@
       if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return true;
     }
     return false;
+  }
+
+  // Links the user clicked recently, so a move to another reel they chose isn't undone.
+  let clickedPath = null;
+  window.addEventListener(
+    'click',
+    (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      clickedPath = link ? new URL(link.href, location.href).pathname : null;
+    },
+    true,
+  );
+
+  function reelId(path) {
+    return path.match(/^\/reels?\/([^/]+)/)?.[1] ?? null;
+  }
+
+  // Instagram's up/down buttons (and auto-advance) move to another reel without a link.
+  // If that happens, go straight back to the reel that was open.
+  function undoReelJump() {
+    if (!on.hideReels) return false;
+    const from = reelId(new URL(lastHref).pathname);
+    const to = reelId(location.pathname);
+    if (!from || !to || from === to || clickedPath === location.pathname) return false;
+    // A new history entry can be undone in place; a replaced one needs reloading.
+    if (history.length > lastHistory) history.back();
+    else location.replace(lastHref);
+    return true;
   }
 
   function lockReelScroll(event) {

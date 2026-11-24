@@ -23,6 +23,14 @@ html[data-if-reel] body {
   overflow: hidden !important;
 }
 
+/* A reel's up/down (next/previous reel) buttons */
+html[data-if-reel] :is(button, [role="button"]):is(
+  [aria-label*="next" i], [aria-label*="previous" i], [aria-label*="navigate" i],
+  :has(svg[aria-label*="next" i], svg[aria-label*="previous" i], svg[aria-label*="chevron" i], svg[aria-label*="arrow" i])
+) {
+  display: none !important;
+}
+
 /* "Suggested for you" sidebar, hidden by CSS so it never flashes on load. Matches
    the column holding the "See All" link that doesn't also hold posts or stories. */
 html[data-if-hide-suggested][data-if-home] :is(main, [role="main"]) div:has(a[href^="/explore/people"]):not(:has(article, a[href^="/stories/"], [aria-label*="story" i])) {
