@@ -1,6 +1,6 @@
 # Feed Focus
 
-A Chrome extension (Manifest V3) that hides the distracting parts of Instagram, Reddit and ESPN. One extension, one menu, with separate settings for each site.
+A Chrome extension (Manifest V3) that hides the distracting parts of Instagram, Reddit, ESPN and YouTube. One extension, one menu, with separate settings for each site.
 
 ## Install
 
@@ -13,12 +13,13 @@ A Chrome extension (Manifest V3) that hides the distracting parts of Instagram, 
 | Path | What it is |
 | --- | --- |
 | `manifest.json` | Runs each site's script only on that site |
-| `popup/` | The menu, with an Instagram tab and a Reddit tab |
+| `popup/` | The menu, with a tab for each site |
 | `instagram/` | Instagram content script, styles and default settings |
 | `reddit/` | Reddit content script, styles and default settings |
 | `espn/` | ESPN content script, styles and default settings |
+| `youtube/` | YouTube content script, styles and default settings |
 
-Each site's settings are stored under their own key (`instagram`, `reddit`, `espn`), so they never collide.
+Each site's settings are stored under their own key (`instagram`, `reddit`, `espn`, `youtube`), so they never collide.
 
 ## Instagram options
 
@@ -68,7 +69,27 @@ Once a feed reaches the post limit, the extension hides everything after the las
 
 Each title is matched against the page's headings, and the extension hides the block around it, stopping before it reaches the next titled section. It runs the moment new content arrives, so hidden sections don't flash in.
 
+## YouTube options
+
+| Option | Default | What it does |
+| --- | --- | --- |
+| On for YouTube | on | Pauses everything on YouTube |
+| Block everything | off | Turns on every block below except comments and hover previews. Search, subscriptions and channels still work |
+| Block Shorts | on | Hides Shorts shelves and single Shorts on home, subscriptions, search and watch pages, the Shorts menu entry, the channel Shorts tab (`/@name/shorts` is blocked) and the Shorts search filter. A `/shorts/<id>` link opens as a normal video (`/watch?v=<id>`), so there's no swiping into more |
+| Stop infinite scroll | on | Home, search results and the suggested videos next to a video stop after the first page. Subscriptions, channels and comments still load more |
+| Hide home feed | off | Replaces the home feed with a note |
+| Hide extra shelves | on | Breaking news, playables, posts and "Explore more topics" on home; "People also watched", "For you" and similar shelves in search |
+| Hide Explore & Trending | on | The Explore and "More from YouTube" menu sections, found by their title, and blocks `/feed/trending`, `/feed/explore` and `/gaming` |
+| Hide suggested videos | off | The list beside (or, in narrow windows, under) the video. Playlists and live chat stay |
+| Turn off autoplay | on | Switches off "Autoplay next video" once per video. YouTube remembers it, and turning it back on for a video is left alone |
+| Hide end screens & cards | on | The suggested-video grid at the end, on pause and in fullscreen, creator end cards, info cards and the next-video countdown |
+| Hide comments | off | The comment section under videos |
+| Hide ads & promos | on | Feed and search ads, the home masthead ad, banners, merch shelves and ads beside the player. Ads that play inside the player aren't touched |
+| Hide hover previews | on | The video that plays when you point at a thumbnail, and animated thumbnails |
+
+YouTube loads the next page of a feed when its loading spinner scrolls into view, so the extension hides that spinner and leaves a note where the feed ends. Only the desktop site (`www.youtube.com`) is covered, not `m.youtube.com`.
+
 ## Notes
 
-- Both sites change their markup often. The extension matches stable things (links, ARIA labels, Reddit's `shreddit-*` elements) plus some English text. If something stops working after a site update, the selectors are at the top of that site's `content.js` and `content.css`.
+- These sites change their markup often. The extension matches stable things (links, ARIA labels, Reddit's `shreddit-*` and YouTube's `ytd-*` elements) plus some English text. If something stops working after a site update, the selectors are at the top of that site's `content.js` and `content.css`.
 - Text matching assumes the site is set to English.

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Feed Focus",
   "version": "1.0.0",
-  "description": "Hide the distracting parts of Instagram, Reddit and ESPN: endless feeds, Reels, Popular, recommendations, ads and unwanted sections.",
+  "description": "Hide the distracting parts of Instagram, Reddit, ESPN and YouTube: endless feeds, Reels, Shorts, Popular, recommendations, ads and unwanted sections.",
   "permissions": [
     "storage",
     "activeTab"
@@ -90,6 +90,20 @@
       ],
       "run_at": "document_start",
       "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://www.youtube.com/*",
+        "https://youtube.com/*"
+      ],
+      "js": [
+        "youtube/settings.js",
+        "youtube/content.js"
+      ],
+      "css": [
+        "youtube/content.css"
+      ],
+      "run_at": "document_start"
     }
   ]
 }

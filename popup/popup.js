@@ -2,6 +2,7 @@ const SITES = {
   instagram: { name: 'Instagram', defaults: IF_DEFAULTS, load: ifLoad, host: /(^|\.)instagram\.com$/ },
   reddit: { name: 'Reddit', defaults: RF_DEFAULTS, load: rfLoad, host: /(^|\.)reddit\.com$/ },
   espn: { name: 'ESPN', defaults: EF_DEFAULTS, load: efLoad, host: /(^|\.)espn\.com$/ },
+  youtube: { name: 'YouTube', defaults: YF_DEFAULTS, load: yfLoad, host: /(^|\.)youtube\.com$/ },
 };
 const TAB_KEY = 'feedFocusTab';
 

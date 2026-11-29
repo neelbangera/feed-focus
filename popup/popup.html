@@ -17,6 +17,7 @@
     <button type="button" role="tab" id="tab-instagram" data-tab="instagram" aria-controls="panel-instagram">Instagram</button>
     <button type="button" role="tab" id="tab-reddit" data-tab="reddit" aria-controls="panel-reddit">Reddit</button>
     <button type="button" role="tab" id="tab-espn" data-tab="espn" aria-controls="panel-espn">ESPN</button>
+    <button type="button" role="tab" id="tab-youtube" data-tab="youtube" aria-controls="panel-youtube">YouTube</button>
   </div>
 
   <!-- Instagram -->
@@ -242,11 +243,115 @@
     </div>
   </section>
 
+  <!-- YouTube -->
+  <section class="panel" id="panel-youtube" data-site="youtube" role="tabpanel" aria-labelledby="tab-youtube" hidden>
+    <label class="row row-site">
+      <span class="text">
+        <span class="label">On for YouTube</span>
+      </span>
+      <span class="switch"><input type="checkbox" data-key="enabled"><span class="track"></span></span>
+    </label>
+
+    <div class="options">
+      <label class="row row-hero">
+        <span class="text">
+          <span class="label">Block everything</span>
+          <span class="hint">Shorts, home feed, suggestions, end screens, autoplay and ads. Search, subscriptions and channels still work.</span>
+        </span>
+        <span class="switch"><input type="checkbox" data-key="blockAll"><span class="track"></span></span>
+      </label>
+
+      <h2>Feeds</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Block Shorts</span>
+            <span class="hint">Removes Shorts everywhere. Shorts links open as normal videos, so there's nothing to swipe.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideShorts" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Stop infinite scroll</span>
+            <span class="hint">Home, search and suggested videos stop after the first page.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="endFeed" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text"><span class="label">Hide home feed</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideFeed" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide extra shelves</span>
+            <span class="hint">News, playables and posts on home. "People also watched" and "For you" in search.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideShelves" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide Explore &amp; Trending</span>
+            <span class="hint">The Explore and "More from YouTube" menu sections, and their pages.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideExplore" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+      </div>
+
+      <h2>Watching</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide suggested videos</span>
+            <span class="hint">The list next to or under the video. Playlists and live chat stay.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideRelated" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Turn off autoplay</span>
+            <span class="hint">Switches off "Autoplay next video", so a video stops when it ends.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="noAutoplayNext" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide end screens &amp; cards</span>
+            <span class="hint">Suggested videos at the end, on pause and in fullscreen, plus pop-up info cards.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideEndScreen" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text"><span class="label">Hide comments</span></span>
+          <span class="switch"><input type="checkbox" data-key="hideComments"><span class="track"></span></span>
+        </label>
+      </div>
+
+      <h2>Everywhere</h2>
+      <div class="group">
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide ads &amp; promos</span>
+            <span class="hint">Ads and banners in feeds, search and beside videos. Not ads inside the player.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hideAds" data-parent="blockAll"><span class="track"></span></span>
+        </label>
+        <label class="row">
+          <span class="text">
+            <span class="label">Hide hover previews</span>
+            <span class="hint">Thumbnails stay still instead of playing when you point at them.</span>
+          </span>
+          <span class="switch"><input type="checkbox" data-key="hidePreviews"><span class="track"></span></span>
+        </label>
+      </div>
+    </div>
+  </section>
+
   <p class="footer" id="status">Changes apply instantly.</p>
 
   <script src="../instagram/settings.js"></script>
   <script src="../reddit/settings.js"></script>
   <script src="../espn/settings.js"></script>
+  <script src="../youtube/settings.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>
