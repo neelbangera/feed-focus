@@ -342,12 +342,81 @@
   function checkRoute() {
     if (location.href === lastHref) return;
     if (undoReelJump()) return;
+    const fromPath = new URL(lastHref).pathname;
     lastHref = location.href;
     lastHistory = history.length;
     syncHome();
+    rememberFeedPosition(fromPath, location.pathname);
     schedule();
   }
   setInterval(checkRoute, 400);
+
+  // ---------- keep your place in the feed ----------
+  // A video in the feed opens as a reel page. While it's open the feed is swapped out
+  // (and the page is locked from scrolling), so coming back used to land at the top.
+  // Remember where the feed was and scroll back there on return.
+
+  let homeY = 0;
+  let clickY = null;
+  let clickTime = 0;
+  let savedHomeY = null;
+  let restoring = null;
+
+  window.addEventListener(
+    'scroll',
+    () => {
+      if (location.pathname === '/' && !restoring) homeY = window.scrollY;
+    },
+    true,
+  );
+
+  // The position at the click that opens the reel, taken before anything can reset it.
+  window.addEventListener(
+    'pointerdown',
+    () => {
+      if (location.pathname !== '/') return;
+      clickY = window.scrollY;
+      clickTime = Date.now();
+    },
+    true,
+  );
+
+  function rememberFeedPosition(from, to) {
+    if (from === '/' && to !== '/') {
+      savedHomeY = Date.now() - clickTime < 3000 && clickY !== null ? clickY : homeY;
+      return;
+    }
+    // Only coming back from a reel restores, and not when the Home button was clicked
+    // on purpose.
+    if (to === '/' && reelId(from) && savedHomeY > 0 && clickedPath !== '/') restoreFeedPosition(savedHomeY);
+  }
+
+  // The feed fills in over a moment, so keep trying until the page is tall enough,
+  // and give up as soon as the user scrolls themselves.
+  function restoreFeedPosition(y) {
+    stopRestoring();
+    const started = Date.now();
+    const tick = () => {
+      if (location.pathname !== '/' || Date.now() - started > 4000) return stopRestoring();
+      if (Math.abs(window.scrollY - y) > 2) window.scrollTo(0, y);
+      if (Math.abs(window.scrollY - y) <= 2 && Date.now() - started > 600) {
+        homeY = y;
+        return stopRestoring();
+      }
+      restoring.frame = requestAnimationFrame(tick);
+    };
+    restoring = { frame: requestAnimationFrame(tick) };
+    for (const type of ['wheel', 'touchstart', 'keydown', 'mousedown']) {
+      window.addEventListener(type, stopRestoring, { capture: true, once: true });
+    }
+  }
+
+  function stopRestoring() {
+    if (!restoring) return;
+    cancelAnimationFrame(restoring.frame);
+    restoring = null;
+    homeY = window.scrollY;
+  }
 
   // ---------- stop scrolling at the end of the feed ----------
   // Instagram's feed is virtualized and loads more based on scroll position, so
