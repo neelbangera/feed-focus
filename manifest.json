@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Feed Focus",
   "version": "1.0.0",
-  "description": "Hide the distracting parts of Instagram, Reddit, ESPN and YouTube: endless feeds, Reels, Shorts, Popular, recommendations, ads and unwanted sections.",
+  "description": "Hide the distracting parts of Instagram, Reddit, ESPN and YouTube: endless feeds, Reels, Shorts, recommendations and ads.",
   "permissions": [
     "storage",
     "activeTab"
