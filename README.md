@@ -64,8 +64,8 @@ Once a feed reaches the post limit, the extension hides everything after the las
 | Option | Default | What it does |
 | --- | --- | --- |
 | On for ESPN | on | Pauses everything on ESPN |
-| Hide sections | College Football Videos | Section titles to hide, one per line. Matching ignores case and extra spaces, and ESPN's top menu is never touched |
-| Don't autoplay | Latest Videos | Section titles whose videos stay visible but only play when you click them, one per line. This holds even after ESPN moves the video into its floating mini player, and when it tries to start the next clip on its own |
+| Hide sections | empty | Section titles to hide, such as "College Football Videos", one per line. Matching ignores case and extra spaces, and ESPN's top menu is never touched |
+| Don't autoplay | empty | Section titles, such as "Latest Videos", whose videos stay visible but only play when you click them, one per line. This holds even after ESPN moves the video into its floating mini player, and when it tries to start the next clip on its own |
 
 Each title is matched against the page's headings, and the extension hides the block around it, stopping before it reaches the next titled section. It runs the moment new content arrives, so hidden sections don't flash in.
 
@@ -88,6 +88,23 @@ Each title is matched against the page's headings, and the extension hides the b
 | Hide hover previews | on | The video that plays when you point at a thumbnail, and animated thumbnails |
 
 YouTube loads the next page of a feed when its loading spinner scrolls into view, so the extension hides that spinner and leaves a note where the feed ends. Only the desktop site (`www.youtube.com`) is covered, not `m.youtube.com`.
+
+## Releasing
+
+1. Raise `version` in `manifest.json` and commit.
+2. Tag it with the same number and push both: `git tag v1.0.1 && git push origin main v1.0.1`.
+
+The [Release workflow](.github/workflows/release.yml) then zips the extension, uploads it to the Chrome Web Store and submits it for review. It goes live on its own once Google approves it.
+
+The store listing must already exist, because the API can't create one. The workflow reads these from the repository's Actions settings:
+
+| Name | Kind | Value |
+| --- | --- | --- |
+| `CWS_PUBLISHER_ID` | variable | Developer dashboard, Publisher > Settings |
+| `CWS_ITEM_ID` | variable | The extension's 32-letter ID |
+| `CWS_SERVICE_ACCOUNT_KEY` | secret | JSON key of a Google Cloud service account that has been added under Account in the developer dashboard |
+
+`scripts/package.sh` builds the zip by hand, into `dist/`. The listing text and images are in `store/`.
 
 ## Notes
 
